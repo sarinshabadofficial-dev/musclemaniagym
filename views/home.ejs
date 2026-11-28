@@ -44,7 +44,7 @@ var phone = site.phone || '+91 98767 90126'; var wa = (site.whatsapp || '9198767
 <section class="mm-gallery wrap">
   <div class="mm-section-head"><div><p class="mm-label"><%= t('gallery_eyebrow') %></p><h2><%= t('gallery_title') %></h2></div><span class="mm-gallery-count">03 / PHOTOS</span></div>
   <div class="mm-gallery-grid"><% gymPhotos.forEach(function(photo,i){ %><a class="mm-gallery-photo mm-photo-<%= i+1 %>" href="<%= photo.src %>" target="_blank" rel="noopener"><img src="<%= photo.src %>" alt="<%= photo.alt %>" loading="lazy"><span>0<%= i+1 %> <b>↗</b></span></a><% }) %></div>
-  <p class="mm-image-note"><%= t('gallery_note') %> <a href="https://magicpin.in/Machhiwara/Machhiwara/Fitness/Musclemania-Unisex-Gym/store/305199a" target="_blank" rel="noopener">Source: public gym listing</a>.</p>
+  <p class="mm-image-note"><%= t('gallery_note') %> <a href="https://magicpin.in/Machhiwara/Machhiwara/Fitness/Musclemania-Unisex-Gym/store/305199a" target="_blank" rel="noopener"></p>
 </section>
 
 <% if (plans.length) { %><section class="mm-membership"><div class="wrap"><div class="mm-section-head"><div><p class="mm-label"><%= t('plans_eyebrow') %></p><h2><%= t('plans_title') %></h2></div><a href="/membership" class="mm-text-link">ALL PLANS <span>↗</span></a></div><div class="grid"><% plans.forEach(function(p){ %><%- include('partials/plan', {p: p}) %><% }) %></div></div></section><% } else { %><section class="mm-membership"><div class="wrap mm-plan-empty"><div><p class="mm-label"><%= t('plans_eyebrow') %></p><h2><%= t('plans_title') %></h2><p><%= t('plans_note') %></p></div><a class="mm-btn mm-btn-red" href="/contact">ASK ABOUT MEMBERSHIP <span>↗</span></a></div></section><% } %>
