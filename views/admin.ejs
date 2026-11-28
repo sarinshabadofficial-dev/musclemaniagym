@@ -1,0 +1,135 @@
+<%- include('partials/head', {wide: true}) %><div class="shell"><aside class="side"><p>Manage your gym</p>
+<nav aria-label="Admin sections"><% ['dashboard','editor','members','workouts','progress','referrals','content','products','plans','inquiries','orders'].concat(isOwner ? ['settings'] : []).forEach(function(t){ %><a href="/admin/<%= t %>" class="<%= t === tab ? 'on' : '' %>"><%= t.charAt(0).toUpperCase() + t.slice(1) %></a><% }) %></nav></aside>
+<section class="pane"><h1><%= tab.charAt(0).toUpperCase() + tab.slice(1) %></h1>
+<% if (msg) { %><p class="ok" role="status"><%= msg %></p><% } %>
+
+<% if (tab === 'dashboard') { %><div class="stats">
+<div class="card"><b><%= d.stats.new_inq %></b><span>New inquiries</span></div><div class="card"><b><%= d.stats.active_subs %></b><span>Active subscribers</span></div>
+<div class="card"><b><%= d.stats.paid_orders %></b><span>Paid orders</span></div><div class="card"><b><%= money(Number(d.stats.revenue)) %></b><span>Total sales</span></div><div class="card"><b><%= d.stats.total_members %></b><span>Registered members</span></div><div class="card"><b><%= d.stats.expiring_soon %></b><span>Memberships expiring in 7 days</span></div></div>
+<% if (!site.razorpay_key_id) { %><p class="err" style="margin-top:24px">Payments are not connected yet. Add your Razorpay keys in <a href="/admin/settings">Settings</a>.</p><% } %><% } %>
+
+<% if (tab === 'editor') { %>
+<div class="editor-layout"><div class="editor-preview"><div class="editor-preview-bar"><span>LIVE WEBSITE PREVIEW</span><a href="/" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe id="website-preview" title="Muscle Mania website preview" src="/?editorPreview=1"></iframe></div>
+<div class="editor-controls"><p class="mm-label">VISUAL WEBSITE EDITOR</p><h2>Click something in the preview.</h2><p class="muted">Click the homepage headline or intro text inside the preview to load it here. You can also replace the hero background image.</p>
+<form class="stack" method="post" action="/admin/editor/home" enctype="multipart/form-data"><label for="editor-title">Homepage headline</label><textarea id="editor-title" name="title" rows="3" required><%= d.homeHero.title || 'BUILT BY\nDISCIPLINE.' %></textarea><label for="editor-body">Intro text</label><textarea id="editor-body" name="body" rows="4"><%= d.homeHero.body || 'Train with purpose. Build strength, confidence and consistency at Musclemania Unisex Gym.' %></textarea><label for="editor-image">Replace hero background image</label><% if (d.heroImage) { %><img src="<%= d.heroImage.image_url %>" alt="Current hero" style="width:100%;max-height:150px;object-fit:cover;margin-bottom:10px"><% } %><input id="editor-image" type="file" name="hero_image" accept="image/*"><p><button type="submit">Save homepage changes</button></p></form><p class="small muted">For other sections, use the Content tab. Trainer photos, gallery images and program cards can be uploaded there.</p></div></div>
+<script src="/static/editor.js" defer></script>
+<% } %>
+
+<% if (tab === 'members') { %>
+<h2>Registered members</h2><% if (!d.rows.length) { %><p class="muted">No members have registered yet.</p><% } else { %><div class="scroll"><table><tr><th>Member</th><th>Email</th><th>Joined</th><th>Active plans</th><th>Dashboard notification</th></tr><% d.rows.forEach(function(m){ %><tr><td><b><%= m.name %></b></td><td><%= m.email %></td><td><%= new Date(m.created_at).toLocaleDateString('en-IN') %></td><td><%= m.active_memberships %></td><td><details><summary>Send message</summary><form method="post" action="/admin/members/<%= m.id %>/notify"><label>Title</label><input name="title" required maxlength="120"><label>Message</label><textarea name="body" required maxlength="1000"></textarea><button>Send notification</button></form></details></td></tr><% }) %></table></div><% } %>
+<% } %>
+<% if (tab === 'workouts') { %>
+<h2>Assign a workout plan</h2><form class="stack panel" method="post" action="/admin/workouts"><label>Member</label><select name="user_id" required><option value="">Choose a member</option><% d.members.forEach(function(m){ %><option value="<%= m.id %>"><%= m.name %> — <%= m.email %></option><% }) %></select><label>Workout title</label><input name="title" required maxlength="120" placeholder="Beginner strength plan"><label>Goal</label><input name="goal" maxlength="120" placeholder="Strength / muscle gain / fat loss"><label>Weekly schedule / exercises</label><textarea name="schedule" required placeholder="Monday: Chest — Bench press 3 x 10..."></textarea><label>Trainer notes</label><textarea name="notes"></textarea><button>Assign workout</button></form>
+<h2 style="margin-top:32px">Assigned workout plans</h2><% if (!d.rows.length) { %><p class="muted">No workout plans assigned yet.</p><% } else { %><div class="scroll"><table><tr><th>Member</th><th>Workout</th><th>Goal</th><th>Status</th><th></th></tr><% d.rows.forEach(function(w){ %><tr><td><%= w.member_name %><br><small><%= w.member_email %></small></td><td><b><%= w.title %></b><br><%= w.schedule %></td><td><%= w.goal %></td><td><%= w.active ? 'Active' : 'Archived' %></td><td><form method="post" action="/admin/workouts/<%= w.id %>/toggle"><button class="alt sm"><%= w.active ? 'Archive' : 'Restore' %></button></form></td></tr><% }) %></table></div><% } %>
+<% } %>
+<% if (tab === 'progress') { %><h2>Member progress records</h2><% if (!d.rows.length) { %><p class="muted">No progress entries yet.</p><% } else { %><div class="scroll"><table><tr><th>Member</th><th>Date</th><th>Weight</th><th>Body fat</th><th>Measurements (cm)</th><th>Notes</th></tr><% d.rows.forEach(function(p){ %><tr><td><%= p.member_name %><br><small><%= p.member_email %></small></td><td><%= new Date(p.recorded_at).toLocaleDateString('en-IN') %></td><td><%= p.weight_kg == null ? '—' : p.weight_kg+' kg' %></td><td><%= p.body_fat == null ? '—' : p.body_fat+'%' %></td><td>Chest: <%= p.chest_cm || '—' %><br>Waist: <%= p.waist_cm || '—' %><br>Arm: <%= p.arm_cm || '—' %></td><td><%= p.notes %></td></tr><% }) %></table></div><% } %><% } %>
+<% if (tab === 'referrals') { %><h2>Referral tracking</h2><% if (!d.rows.length) { %><p class="muted">No referrals yet.</p><% } else { %><div class="scroll"><table><tr><th>Code</th><th>Referred by</th><th>Friend</th><th>Contact</th><th>Status</th><th>Update</th></tr><% d.rows.forEach(function(r){ %><tr><td><b><%= r.code %></b></td><td><%= r.referrer_name %><br><small><%= r.referrer_email %></small></td><td><%= r.referred_name || '—' %></td><td><%= r.referred_contact || '—' %></td><td><%= r.status %></td><td><form method="post" action="/admin/referrals/<%= r.id %>/status"><select name="status"><% ['pending','contacted','joined','rewarded'].forEach(function(st){ %><option value="<%= st %>" <%= st===r.status?'selected':'' %>><%= st %></option><% }) %></select><button class="sm">Save</button></form></td></tr><% }) %></table></div><% } %><% } %>
+
+<% if (tab === 'content') { %><h2>Add text or images</h2><p class="muted">Each website section has its own place below. For headlines, put the headline in <b>Heading</b> (a new line makes the last line green) and the intro in <b>Text</b>.</p>
+<form class="stack" method="post" action="/admin/content" enctype="multipart/form-data">
+<label for="c-slot">Where should it appear?</label><select id="c-slot" name="slot"><% Object.keys(SLOTS).forEach(function(k){ %><option value="<%= k %>"><%= SLOTS[k] %></option><% }) %></select>
+<label for="c-title">Heading or image caption</label><input id="c-title" name="title">
+<label for="c-body">Text</label><textarea id="c-body" name="body"></textarea>
+<label for="c-img">Images (choose as many as you like; each becomes its own picture)</label><input id="c-img" type="file" name="images" accept="image/*" multiple>
+<label for="c-sort">Order (smaller numbers show first)</label><input id="c-sort" name="sort" type="number" value="0">
+<p><button type="submit">Add</button></p></form>
+<h2 style="margin-top:32px">Everything on your pages</h2>
+<% if (!d.rows.length) { %><p class="muted">Nothing here yet. Add your first block above.</p><% } %>
+<% d.rows.forEach(function(b){ %><details><summary><%= SLOTS[b.slot] || b.slot %>: <%= b.kind === 'image' ? 'Image' : 'Text' %> - <%= b.title || (b.body || '').slice(0, 40) || 'untitled' %></summary>
+<% if (b.image_url) { %><img src="<%= b.image_url %>" alt="" style="max-height:120px;margin:8px 0"><% } %>
+<form class="stack" method="post" action="/admin/content/<%= b.id %>"><label>Location</label><select name="slot"><% Object.keys(SLOTS).forEach(function(k){ %><option value="<%= k %>" <%= k === b.slot ? 'selected' : '' %>><%= SLOTS[k] %></option><% }) %></select>
+<label>Heading / caption</label><input name="title" value="<%= b.title %>"><% if (b.kind === 'text') { %><label>Text</label><textarea name="body"><%= b.body %></textarea><% } else { %><input type="hidden" name="body" value="<%= b.body %>"><% } %>
+<label>Order</label><input name="sort" type="number" value="<%= b.sort %>"><p><button type="submit">Save changes</button></p></form>
+<form method="post" action="/admin/content/<%= b.id %>/delete" data-confirm="Delete this?"><button class="danger" type="submit">Delete</button></form></details><% }) %><% } %>
+
+<% if (tab === 'products') { %><h2>Add a product</h2>
+<form class="stack" method="post" action="/admin/products" enctype="multipart/form-data">
+<label for="p-name">Name</label><input id="p-name" name="name" required><label for="p-desc">Description</label><textarea id="p-desc" name="description"></textarea>
+<label for="p-det">Extra details (one per line, like "Size: Large")</label><textarea id="p-det" name="details"></textarea>
+<label for="p-price">Price (<%= site.currency || 'INR' %>)</label><input id="p-price" name="price" type="number" step="0.01" min="0" required>
+<label for="p-img">Images</label><input id="p-img" type="file" name="images" accept="image/*" multiple>
+<label><input type="checkbox" name="active" checked> Visible in shop</label><p><button type="submit">Add product</button></p></form>
+<h2 style="margin-top:32px">Your products</h2><% if (!d.rows.length) { %><p class="muted">No products yet.</p><% } %>
+<% d.rows.forEach(function(p){ %><details><summary><%= p.name %> - <%= money(p.price_paise) %><%= p.active ? '' : ' (hidden)' %></summary>
+<form class="stack" method="post" action="/admin/products/<%= p.id %>" enctype="multipart/form-data">
+<label>Name</label><input name="name" value="<%= p.name %>" required><label>Description</label><textarea name="description"><%= p.description %></textarea>
+<label>Extra details</label><textarea name="details"><%= p.details %></textarea><label>Price</label><input name="price" type="number" step="0.01" min="0" value="<%= (p.price_paise / 100).toFixed(2) %>" required>
+<% if (p.images.length) { %><label>Current images (tick to remove)</label><div class="thumbs"><% p.images.forEach(function(i){ %><label><img src="<%= i %>" alt=""><input type="checkbox" name="remove_images" value="<%= i %>"></label><% }) %></div><% } %>
+<label>Add more images</label><input type="file" name="images" accept="image/*" multiple><label><input type="checkbox" name="active" <%= p.active ? 'checked' : '' %>> Visible in shop</label>
+<p><button type="submit">Save changes</button></p></form>
+<form method="post" action="/admin/products/<%= p.id %>/delete" data-confirm="Delete this product?"><button class="danger" type="submit">Delete</button></form></details><% }) %><% } %>
+
+<% if (tab === 'plans') { %><%
+var planForm = function(p, action) { %><form class="stack" method="post" action="<%= action %>">
+<label>Plan name</label><input name="name" value="<%= p ? p.name : '' %>" required><label>Short description</label><input name="description" value="<%= p ? p.description : '' %>">
+<label>Price (<%= site.currency || 'INR' %>)</label><input name="price" type="number" step="0.01" min="0" value="<%= p ? (p.price_paise / 100).toFixed(2) : '' %>" required>
+<label>Billing period</label><select name="period"><% ['month','quarter','year'].forEach(function(x){ %><option value="<%= x %>" <%= p && p.period === x ? 'selected' : '' %>><%= periodLabel[x] %></option><% }) %></select>
+<label>Benefits (one per line)</label><textarea name="benefits"><%= p ? p.benefits : '' %></textarea><label><input type="checkbox" name="active" <%= !p || p.active ? 'checked' : '' %>> Available to buy</label>
+<p><button type="submit"><%= p ? 'Save changes' : 'Add plan' %></button></p></form><% }; %>
+<h2>Add a plan</h2><% planForm(null, '/admin/plans'); %>
+<h2 style="margin-top:32px">Your plans</h2><p class="muted small">Changing a price only affects new purchases. Existing orders keep the price they were bought at.</p>
+<% d.rows.forEach(function(p){ %><details><summary><%= p.name %> - <%= money(p.price_paise) %> / <%= periodLabel[p.period] %><%= p.active ? '' : ' (hidden)' %></summary><% planForm(p, '/admin/plans/' + p.id); %>
+<form method="post" action="/admin/plans/<%= p.id %>/delete" data-confirm="Delete this plan?"><button class="danger" type="submit">Delete</button></form></details><% }) %><% } %>
+
+<% if (tab === 'inquiries') { %><% if (!d.rows.length) { %><p class="muted">No inquiries yet. They appear here when someone fills in the Join us form.</p><% } %>
+<% d.rows.forEach(function(i){ %><details <%= i.status === 'new' ? 'open' : '' %>><summary><%= i.name %> <span class="pill s-<%= i.status %>"><%= i.status %></span> <span class="muted small"><%= new Date(i.created_at).toLocaleDateString('en-IN') %></span></summary>
+<p><%= i.email || '' %> <%= i.phone || '' %><br><span class="muted">Interested in: <%= i.interest || 'n/a' %></span></p><p style="white-space:pre-line"><%= i.message %></p>
+<form class="stack" method="post" action="/admin/inquiries/<%= i.id %>"><label>Status</label><select name="status"><% ['new','contacted','closed'].forEach(function(x){ %><option <%= i.status === x ? 'selected' : '' %>><%= x %></option><% }) %></select>
+<label>Notes</label><textarea name="notes"><%= i.notes %></textarea><p><button type="submit">Save</button></p></form><form method="post" action="/admin/inquiries/<%= i.id %>/delete" data-confirm="Remove this inquiry for good?"><button class="danger sm" type="submit">Remove inquiry</button></form></details><% }) %><% } %>
+
+<% if (tab === 'orders') { %><h2>Orders</h2><% if (!d.rows.length) { %><p class="muted">No paid orders yet.</p><% } else { %><div class="scroll"><table><tr><th>Date</th><th>Customer</th><th>Item</th><th>Amount</th><th>Status</th><th></th></tr>
+<% d.rows.forEach(function(o){ %><tr><td><%= new Date(o.created_at).toLocaleDateString('en-IN') %></td><td><%= o.uname %><br><span class="small muted"><%= o.uemail %></span></td><td><%= o.item_name %></td><td><%= money(o.amount_paise) %></td><td><span class="pill s-<%= o.status %>"><%= o.status %></span></td>
+<td><% if (isOwner) { %><form method="post" action="/admin/orders/<%= o.id %>/delete" data-confirm="Remove this order record? It does NOT refund the customer and it also removes any membership it created."><button class="danger sm" type="submit">Remove</button></form><% } %><% if (o.status === 'paid' && isOwner) { %><form method="post" action="/admin/orders/<%= o.id %>/refund" data-confirm="Refund this order in full?"><button class="alt" type="submit">Refund</button></form><% } %></td></tr><% }) %></table></div><% } %>
+<h2 style="margin-top:32px">Subscribers</h2><% if (!d.subs.length) { %><p class="muted">No subscribers yet.</p><% } else { %><div class="scroll"><table><tr><th>Member</th><th>Plan</th><th>Status</th><th>Valid until</th><th></th></tr>
+<% d.subs.forEach(function(s){ var live = s.status === 'active' && new Date(s.expires_at) > new Date(); %><tr><td><%= s.uname %><br><span class="small muted"><%= s.uemail %></span></td><td><%= s.plan_name %></td><td><span class="pill s-<%= live ? 'active' : (s.status === 'cancelled' ? 'cancelled' : 'expired') %>"><%= live ? 'Active' : (s.status === 'cancelled' ? 'Cancelled' : 'Expired') %></span></td><td><%= new Date(s.expires_at).toLocaleDateString('en-IN') %></td><td><% if (isOwner) { %><form method="post" action="/admin/subscriptions/<%= s.id %>/delete" data-confirm="Remove this subscriber?"><button class="danger sm" type="submit">Remove</button></form><% } %></td></tr><% }) %></table></div><% } %><% } %>
+
+<% if (tab === 'settings') { %>
+<form class="stack" method="post" action="/admin/settings" enctype="multipart/form-data" style="max-width:680px">
+<h2>1. Your gym</h2>
+<label for="s-name">Gym name (shown everywhere on the site)</label><input id="s-name" name="app_name" value="<%= site.app_name || '' %>" required>
+<label for="s-tag">Short tagline</label><input id="s-tag" name="tagline" value="<%= site.tagline || '' %>">
+<label for="s-logo">Logo (used in the menu and as the small icon on the browser tab)</label>
+<% if (site.logo_url) { %><img src="<%= site.logo_url %>" alt="Current logo" style="height:56px;margin-bottom:8px"><% } %><input id="s-logo" type="file" name="logo" accept="image/*">
+<label for="s-fav">Browser tab icon (optional; if empty your logo is used)</label>
+<% if (site.favicon_url) { %><img src="<%= site.favicon_url %>" alt="Current icon" style="height:40px;margin-bottom:8px"><% } %><input id="s-fav" type="file" name="favicon" accept="image/*">
+<label for="s-col">Main colour</label><input id="s-col" name="accent" type="color" value="<%= site.accent || '#9be800' %>">
+<h2 style="margin-top:32px">2. Contact and social media</h2>
+<label for="s-addr">Address</label><input id="s-addr" name="address" value="<%= site.address || '' %>">
+<label for="s-ph">Phone</label><input id="s-ph" name="phone" value="<%= site.phone || '' %>">
+<label for="s-em">Email</label><input id="s-em" name="email" value="<%= site.email || '' %>">
+<label for="s-hr">Opening hours</label><input id="s-hr" name="hours" value="<%= site.hours || '' %>">
+<label for="s-ig">Instagram link (optional)</label><input id="s-ig" name="instagram" value="<%= site.instagram || '' %>" placeholder="https://instagram.com/yourgym">
+<label for="s-fb">Facebook link (optional)</label><input id="s-fb" name="facebook" value="<%= site.facebook || '' %>" placeholder="https://facebook.com/yourgym">
+<label for="s-yt">YouTube link (optional)</label><input id="s-yt" name="youtube" value="<%= site.youtube || '' %>" placeholder="https://youtube.com/@yourgym">
+<label for="s-wa">WhatsApp number with country code (optional)</label><input id="s-wa" name="whatsapp" value="<%= site.whatsapp || '' %>" placeholder="919876543210">
+<h2 style="margin-top:32px">3. Take payments (Razorpay)</h2>
+<p class="muted">You only need this to sell memberships and products online. Everything else works without it.</p>
+<div class="step"><b>1</b><span>Create a free account at <a href="https://razorpay.com" target="_blank" rel="noopener">razorpay.com</a>. Stay in <b>Test Mode</b> while you try things out.</span></div>
+<div class="step"><b>2</b><span>In Razorpay go to <b>Account &amp; Settings &rarr; API Keys</b> and click <b>Generate Key</b>.</span></div>
+<div class="step"><b>3</b><span>Copy the <b>Key ID</b> and <b>Key Secret</b> into the boxes below, then press <b>Save settings</b>.</span></div>
+<label for="s-cur">Currency</label><input id="s-cur" name="currency" value="<%= site.currency || 'INR' %>" maxlength="3">
+<label for="s-kid">Razorpay Key ID</label><input id="s-kid" name="razorpay_key_id" value="<%= site.razorpay_key_id || '' %>" placeholder="rzp_test_..." autocomplete="off">
+<label for="s-ks">Razorpay Key Secret <%= site.razorpay_key_secret_set ? '(saved, leave empty to keep it)' : '' %></label><input id="s-ks" name="razorpay_key_secret" type="password" autocomplete="new-password">
+<details><summary>Advanced (optional): automatic refund and failed-payment updates</summary>
+<p class="muted small">This needs the website to be reachable on the internet. If you only run it on your own computer, skip this. In Razorpay go to Settings &rarr; Webhooks, add this address <code><%= d.webhookUrl %></code>, tick payment.captured, payment.failed, order.paid and refund.processed, choose a secret, and paste the same secret here.</p>
+<label for="s-wh">Webhook secret <%= site.razorpay_webhook_secret_set ? '(saved)' : '' %></label><input id="s-wh" name="razorpay_webhook_secret" type="password" autocomplete="new-password"></details>
+<h2 style="margin-top:32px">4. Business details (needed when you go live)</h2>
+<label for="s-bn">Registered business name</label><input id="s-bn" name="business_name" value="<%= site.business_name || '' %>">
+<label for="s-pan">PAN number <%= d.panMasked ? '(saved: ' + d.panMasked + ')' : '' %></label><input id="s-pan" name="pan" placeholder="ABCDE1234F" maxlength="10" autocomplete="off">
+<label for="s-gst">GSTIN (optional)</label><input id="s-gst" name="gstin" value="<%= site.gstin || '' %>" maxlength="15">
+<p><button type="submit">Save settings</button></p></form>
+
+<h2 style="margin-top:40px">Staff accounts</h2><p class="muted">Staff can edit content, products, plans and inquiries, but cannot open Settings or refund money.</p>
+<div class="scroll"><table><% d.staff.forEach(function(u){ %><tr><td><%= u.name %></td><td><%= u.email %></td><td><%= u.role %></td><td><% if (u.role === 'staff') { %><form method="post" action="/admin/settings/staff/<%= u.id %>/delete" data-confirm="Remove this staff account?"><button class="danger sm" type="submit">Remove</button></form><% } %></td></tr><% }) %></table></div>
+<form class="stack" method="post" action="/admin/settings/staff"><h3>Add a staff member</h3><label>Name</label><input name="name" required><label>Email</label><input name="email" type="email" required><label>Temporary password (8+ characters)</label><input name="password" type="password" minlength="8" required><p><button type="submit">Create staff account</button></p></form>
+
+<div class="panel danger-zone" style="margin-top:40px"><h2>Remove saved things</h2><p class="muted">Each button asks you to confirm first.</p>
+<div class="row">
+<% if (site.logo_url) { %><form method="post" action="/admin/settings/remove/logo" data-confirm="Remove your logo?"><button class="danger sm" type="submit">Remove logo</button></form><% } %>
+<% if (site.favicon_url) { %><form method="post" action="/admin/settings/remove/favicon" data-confirm="Remove the browser tab icon?"><button class="danger sm" type="submit">Remove tab icon</button></form><% } %>
+<form method="post" action="/admin/settings/remove/razorpay" data-confirm="Remove the saved Razorpay keys? Online payments will stop working until you add them again."><button class="danger sm" type="submit">Remove Razorpay keys</button></form>
+<form method="post" action="/admin/settings/remove/pan" data-confirm="Remove the saved PAN, GSTIN and business name?"><button class="danger sm" type="submit">Remove PAN and business details</button></form>
+</div></div>
+<% } %>
+</section></div>
+<%- include('partials/foot', {wide: true}) %>

@@ -1,0 +1,7 @@
+<div class="card plan<%= p.best ? ' best' : '' %>"><% if (p.best) { %><span class="badge">Best value</span><% } %>
+<div class="name"><%= p.name %></div>
+<div class="price"><%= money(p.price_paise) %> <small>/ <%= periodLabel[p.period] %></small></div>
+<% if (p.period !== 'month') { %><div class="small muted">About <%= money(p.per_month) %> a month</div><% } %>
+<p class="muted grow"><%= p.description %></p>
+<% if (p.benefits) { %><ul class="ticks"><% p.benefits.split('\n').filter(Boolean).forEach(function(b){ %><li><%= b %></li><% }) %></ul><% } %>
+<a class="btn" href="/buy/plan/<%= p.id %>">Choose <%= p.name %></a></div>

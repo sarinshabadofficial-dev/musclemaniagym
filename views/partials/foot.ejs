@@ -1,0 +1,39 @@
+<% if (!locals.full) { %>
+    </div>
+    <% } %>
+        </main>
+        <footer>
+            <div class="wrap">
+                <div class="foot">
+                    <div>
+                        <div class="brand"><span>
+                                <%= String(site.app_name || 'Gym' ).toUpperCase() %>
+                            </span></div>
+                        <p>
+                            <%= site.tagline || '' %>
+                        </p><%- include('slot', {slot: 'footer' }) %>
+                    </div>
+                    <nav aria-label="Footer"><a href="/about">About</a><a href="/programs">Programs</a><a
+                            href="/trainers">Trainers</a><a href="/membership">Membership</a><a href="/shop">Shop</a><a
+                            href="/contact">Contact</a><a
+                            href="<%= user && user.role !== 'customer' ? '/admin' : '/login' %>">
+                            <%= user && user.role !=='customer' ? 'Admin' : 'Log in' %>
+                        </a></nav>
+                </div>
+                <% var wa=site.whatsapp ? 'https://wa.me/' + site.whatsapp : '' ; var soc=[['Instagram',
+                    site.instagram], ['Facebook', site.facebook], ['YouTube', site.youtube], ['WhatsApp',
+                    wa]].filter(function(x){ return x[1]; }); %>
+                    <% if (soc.length) { %>
+                        <nav class="social" aria-label="Social media">
+                            <% soc.forEach(function(x){ %><a href="<%= x[1] %>" target="_blank"
+                                    rel="noopener noreferrer">
+                                    <%= x[0] %>
+                                </a>
+                                <% }) %>
+                        </nav>
+                        <% } %>
+                            <div class="developer">
+                                Developed with care by <strong>Shabad Sarin</strong>
+                                <span> | </span>
+                                <a href="tel:9878654329">9878654329</a>
+                            </div>

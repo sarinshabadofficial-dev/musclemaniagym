@@ -1,0 +1,45 @@
+const words = {
+  en: {
+    nav_about: 'About', nav_programs: 'Programs', nav_trainers: 'Trainers', nav_membership: 'Membership', nav_shop: 'Shop', nav_contact: 'Contact',
+    login: 'Log in', account: 'My account', admin: 'Admin', join: 'Join now', logout: 'Log out',
+    eyebrow: 'MACHHIWARA SAHIB • FITNESS FOR EVERY BODY', hero_title: 'BUILT BY\nDISCIPLINE.',
+    hero_body: 'Train with purpose. Build strength, confidence and consistency at Musclemania Unisex Gym.',
+    start: 'Explore membership', programs_cta: 'Explore training',
+    location: 'Machhiwara–Rahon Highway, near Dussehra Ground',
+    intro_eyebrow: 'YOUR LOCAL FITNESS FLOOR', intro_title: 'SHOW UP. GET STRONGER.',
+    intro_body: 'A welcoming place to work on strength, fitness and better habits — whether you are starting out or pushing for your next personal best.',
+    programs_eyebrow: 'TRAIN YOUR WAY', programs_title: 'FIND YOUR FOCUS.',
+    strength: 'Strength training', strength_body: 'Build a stronger foundation with focused resistance training.',
+    muscle: 'Muscle building', muscle_body: 'Follow a consistent plan and progress at your own pace.',
+    fitness: 'General fitness', fitness_body: 'Improve your conditioning, movement and everyday energy.',
+    gallery_eyebrow: 'INSIDE MUSCLEMANIA', gallery_title: 'A LOOK AROUND THE GYM.',
+    gallery_note: 'Photos from the gym’s public listing. The owner can replace or add original photos in the admin panel.',
+    plans_eyebrow: 'MEMBERSHIP', plans_title: 'YOUR NEXT STEP STARTS HERE.',
+    plans_note: 'Membership prices and benefits are managed by the gym. Contact us for current options.',
+    visit: 'COME IN AND TAKE A LOOK.', visit_body: 'Ask about memberships, training options and a visit to the gym.',
+    call: 'Call the gym', whatsapp: 'Chat on WhatsApp', directions: 'Get directions',
+    footer_note: 'Strength is built one session at a time.'
+  },
+  pa: {
+    nav_about: 'ਸਾਡੇ ਬਾਰੇ', nav_programs: 'ਟ੍ਰੇਨਿੰਗ', nav_trainers: 'ਟ੍ਰੇਨਰ', nav_membership: 'ਮੈਂਬਰਸ਼ਿਪ', nav_shop: 'ਸ਼ਾਪ', nav_contact: 'ਸੰਪਰਕ',
+    login: 'ਲਾਗ ਇਨ', account: 'ਮੇਰਾ ਖਾਤਾ', admin: 'ਐਡਮਿਨ', join: 'ਜੁੜੋ', logout: 'ਲਾਗ ਆਉਟ',
+    eyebrow: 'ਮਾਛੀਵਾੜਾ ਸਾਹਿਬ • ਹਰ ਕਿਸੇ ਲਈ ਫਿਟਨੈੱਸ', hero_title: 'ਅਨੁਸ਼ਾਸਨ ਨਾਲ\nਮਜ਼ਬੂਤ ਬਣੋ।',
+    hero_body: 'ਮਕਸਦ ਨਾਲ ਟ੍ਰੇਨਿੰਗ ਕਰੋ। ਮਸਲਮੈਨੀਆ ਯੂਨੀਸੈਕਸ ਜਿਮ ਵਿੱਚ ਤਾਕਤ, ਭਰੋਸਾ ਅਤੇ ਨਿਰੰਤਰਤਾ ਬਣਾਓ।',
+    start: 'ਮੈਂਬਰਸ਼ਿਪ ਵੇਖੋ', programs_cta: 'ਟ੍ਰੇਨਿੰਗ ਵੇਖੋ',
+    location: 'ਮਾਛੀਵਾੜਾ–ਰਾਹੋਂ ਹਾਈਵੇ, ਦੁਸਹਿਰਾ ਗਰਾਊਂਡ ਦੇ ਨੇੜੇ',
+    intro_eyebrow: 'ਤੁਹਾਡਾ ਆਪਣਾ ਫਿਟਨੈੱਸ ਸੈਂਟਰ', intro_title: 'ਆਓ। ਮਿਹਨਤ ਕਰੋ। ਮਜ਼ਬੂਤ ਬਣੋ।',
+    intro_body: 'ਤਾਕਤ, ਫਿਟਨੈੱਸ ਅਤੇ ਚੰਗੀਆਂ ਆਦਤਾਂ ਬਣਾਉਣ ਲਈ ਇੱਕ ਸੁਆਗਤਯੋਗ ਥਾਂ — ਚਾਹੇ ਤੁਸੀਂ ਨਵੇਂ ਹੋ ਜਾਂ ਆਪਣਾ ਅਗਲਾ ਟੀਚਾ ਹਾਸਲ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ।',
+    programs_eyebrow: 'ਆਪਣੇ ਢੰਗ ਨਾਲ ਟ੍ਰੇਨਿੰਗ', programs_title: 'ਆਪਣਾ ਟੀਚਾ ਚੁਣੋ।',
+    strength: 'ਤਾਕਤ ਦੀ ਟ੍ਰੇਨਿੰਗ', strength_body: 'ਰੋਧਕ ਕਸਰਤਾਂ ਨਾਲ ਮਜ਼ਬੂਤ ਬੁਨਿਆਦ ਬਣਾਓ।',
+    muscle: 'ਮਾਸਪੇਸ਼ੀਆਂ ਬਣਾਓ', muscle_body: 'ਨਿਯਮਤ ਯੋਜਨਾ ਨਾਲ ਆਪਣੀ ਰਫ਼ਤਾਰ ਵਿੱਚ ਤਰੱਕੀ ਕਰੋ।',
+    fitness: 'ਆਮ ਫਿਟਨੈੱਸ', fitness_body: 'ਸਹਿਨਸ਼ੀਲਤਾ, ਹਿਲਜੁਲ ਅਤੇ ਰੋਜ਼ਾਨਾ ਊਰਜਾ ਸੁਧਾਰੋ।',
+    gallery_eyebrow: 'ਮਸਲਮੈਨੀਆ ਦੇ ਅੰਦਰ', gallery_title: 'ਜਿਮ ਦੀ ਇੱਕ ਝਲਕ।',
+    gallery_note: 'ਇਹ ਤਸਵੀਰਾਂ ਜਿਮ ਦੀ ਜਨਤਕ ਲਿਸਟਿੰਗ ਤੋਂ ਹਨ। ਮਾਲਕ ਐਡਮਿਨ ਪੈਨਲ ਵਿੱਚ ਆਪਣੀਆਂ ਅਸਲ ਤਸਵੀਰਾਂ ਜੋੜ ਜਾਂ ਬਦਲ ਸਕਦਾ ਹੈ।',
+    plans_eyebrow: 'ਮੈਂਬਰਸ਼ਿਪ', plans_title: 'ਤੁਹਾਡਾ ਅਗਲਾ ਕਦਮ ਇੱਥੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।',
+    plans_note: 'ਮੈਂਬਰਸ਼ਿਪ ਦੀਆਂ ਕੀਮਤਾਂ ਅਤੇ ਸਹੂਲਤਾਂ ਜਿਮ ਵੱਲੋਂ ਤੈਅ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਮੌਜੂਦਾ ਪਲਾਨ ਲਈ ਸੰਪਰਕ ਕਰੋ।',
+    visit: 'ਆਓ, ਜਿਮ ਵੇਖੋ।', visit_body: 'ਮੈਂਬਰਸ਼ਿਪ, ਟ੍ਰੇਨਿੰਗ ਅਤੇ ਜਿਮ ਦੇ ਦੌਰੇ ਬਾਰੇ ਪੁੱਛੋ।',
+    call: 'ਜਿਮ ਨੂੰ ਕਾਲ ਕਰੋ', whatsapp: 'ਵਟਸਐਪ ਤੇ ਗੱਲ ਕਰੋ', directions: 'ਰਸਤਾ ਵੇਖੋ',
+    footer_note: 'ਤਾਕਤ ਹਰ ਸੈਸ਼ਨ ਨਾਲ ਬਣਦੀ ਹੈ।'
+  }
+};
+module.exports = (lang, key) => (words[lang] && words[lang][key]) || words.en[key] || key;

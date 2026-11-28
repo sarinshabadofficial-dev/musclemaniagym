@@ -1,0 +1,15 @@
+<!doctype html><html lang="<%= lang === 'pa' ? 'pa' : 'en' %>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= title ? title + ' | ' : '' %><%= site.app_name || 'Musclemania Unisex Gym' %></title>
+<% var fav = site.favicon_url || '/static/musclemania-mark.svg'; %><link rel="icon" href="<%= fav %>"><link rel="apple-touch-icon" href="<%= fav %>"><meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="<%= site.tagline || '' %>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/app.css?v=<%= v %>"><link rel="stylesheet" href="/theme.css?v=<%= v %>"></head><body>
+<% var nav = [['/about',t('nav_about')],['/programs',t('nav_programs')],['/trainers',t('nav_trainers')],['/membership',t('nav_membership')],['/shop',t('nav_shop')],['/contact',t('nav_contact')]]; var parts = [String(site.app_name || 'MUSCLEMANIA').replace(/\s+UNISEX\s+GYM/i, '').toUpperCase()]; %>
+<header class="top"><div class="<%= locals.wide ? 'wide' : 'wrap' %> bar">
+<a class="brand" href="/"><img src="<%= site.logo_url || '/static/images/musclemania-logo.png' %>" alt="Musclemania mark"><span><% parts.forEach(function(p, i){ if (i) { %><i>/</i><% } %><%= p %><% }) %></span></a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Open menu"><label for="nav-toggle" class="burger"><span></span></label>
+<nav class="links" aria-label="Main"><% nav.forEach(function(n){ %><a href="<%= n[0] %>" class="<%= path === n[0] ? 'on' : '' %>"><%= n[1] %></a><% }) %></nav>
+<div class="actions"><form class="lang-switch" method="post" action="/language"><input type="hidden" name="returnTo" value="<%= path %>"><button type="submit" name="language" value="en" class="<%= lang === 'en' ? 'active' : '' %>" aria-label="English">EN</button><button type="submit" name="language" value="pa" class="<%= lang === 'pa' ? 'active' : '' %>" aria-label="Punjabi">ਪੰ</button></form><% if (user) { %><a href="/account"><%= t('account') %></a><% if (user.role !== 'customer') { %><a href="/admin"><%= t('admin') %></a><% } %>
+<form method="post" action="/logout"><button class="alt sm" type="submit"><%= t('logout') %></button></form><% } else { %><a href="/login"><%= t('login') %></a><a class="btn sm" href="/membership"><%= t('join') %></a><% } %></div></div></header>
+<main><% if (!locals.full) { %><div class="<%= locals.wide ? 'wide' : 'wrap' %> page"><% } %>

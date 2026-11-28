@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" role="img" aria-labelledby="title">
+  <title id="title">Temporary Musclemania MM mark</title>
+  <rect x="1" y="1" width="50" height="50" rx="7" fill="#e32636"/>
+  <path d="M10 17h5v-5h5v5h6v-5h5v5h5v18h-5v5h-5v-5h-6v5h-5v-5h-5z" fill="#fff" opacity=".95"/>
+  <path d="M15 22v8m8-8v8m8-8v8" stroke="#e32636" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

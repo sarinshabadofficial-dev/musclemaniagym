@@ -1,0 +1,3 @@
+<% var list = blocks[slot] || []; var imgs = list.filter(function(b){return b.kind==='image'});
+list.filter(function(b){return b.kind==='text'}).forEach(function(b){ %><section class="block"><% if (b.title) { %><h2><%= b.title %></h2><% } %><%= b.body %></section><% });
+if (imgs.length) { %><div class="gallery"><% imgs.forEach(function(b){ %><figure><img src="<%= b.image_url %>" alt="<%= b.title %>" loading="lazy"><% if (b.title) { %><figcaption><%= b.title %></figcaption><% } %></figure><% }) %></div><% } %>

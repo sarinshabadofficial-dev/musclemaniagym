@@ -1,0 +1,55 @@
+<%- include('partials/head', {full: true}) %>
+<% var hb = texts('home_hero')[0] || {}; var hi = imgs('hero_image')[0];
+var heroPhoto = hi ? hi.image_url : 'https://img.magicpin.com/14627077_store_images_2.webp';
+var heroTitle = (lang === 'pa' && hb.title === 'BUILT BY\nDISCIPLINE.') ? t('hero_title') : (hb.title || t('hero_title'));
+var heroBody = (lang === 'pa' && hb.body === 'Train with purpose. Build strength, confidence and consistency at Musclemania Unisex Gym.') ? t('hero_body') : (hb.body || t('hero_body'));
+var lines = String(heroTitle).split('\n');
+var gymPhotos = [
+  {src:'https://img.magicpin.com/lh3/G3v1j847oLjfkEX0N3IQSo469N0ZWZTQXLcBWssVNVxBnl8lIeTaevw5iw9kgSDdHq-KTjLbx2iwjDGRLjQlcdDK6xTCRY7DxdGV5OjU', alt:'Musclemania gym floor and free weights'},
+  {src:'https://img.magicpin.com/14627077_store_images_0.webp', alt:'Equipment and dumbbell area at Musclemania'},
+  {src:'/static/images/musclemania-poster.jpg', alt:'Musclemania promotional poster featuring a bodybuilding model'}
+];
+var phone = site.phone || '+91 98767 90126'; var wa = (site.whatsapp || '919876790126').replace(/\D/g,'');
+%>
+<section class="mm-hero" aria-label="Musclemania Unisex Gym">
+  <img class="mm-hero-photo" data-edit-field="hero_image" src="<%= heroPhoto %>" alt="Musclemania Unisex Gym interior" fetchpriority="high">
+  <div class="mm-hero-shade"></div>
+  <div class="wrap mm-hero-content">
+    <div class="mm-kicker"><span></span><%= t('eyebrow') %></div>
+    <h1 data-edit-field="title"><% lines.forEach(function(line,i){ %><span class="<%= i === lines.length-1 ? 'mm-red' : '' %>"><%= line %></span><% }) %></h1>
+    <p class="mm-hero-copy" data-edit-field="body"><%= heroBody %></p>
+    <div class="mm-hero-actions"><a class="mm-btn mm-btn-red" href="/membership"><%= t('start') %><span>↗</span></a><a class="mm-btn mm-btn-outline" href="/programs"><%= t('programs_cta') %></a></div>
+    <div class="mm-hero-meta"><span><b>01</b> <%= t('location') %></span><span><b>02</b> <%= phone %></span></div>
+  </div>
+  <div class="mm-hero-index">MM<span> / </span>01</div>
+</section>
+
+<section class="mm-intro wrap">
+  <div class="mm-intro-mark">MM<span>.</span></div>
+  <div><p class="mm-label"><%= t('intro_eyebrow') %></p><h2><%= t('intro_title') %></h2></div>
+  <p class="mm-intro-copy"><%= t('intro_body') %></p>
+</section>
+
+<section class="mm-programs">
+  <div class="wrap">
+    <div class="mm-section-head"><div><p class="mm-label"><%= t('programs_eyebrow') %></p><h2><%= t('programs_title') %></h2></div><a href="/programs" class="mm-text-link">VIEW PROGRAMS <span>↗</span></a></div>
+    <div class="mm-program-grid">
+      <article class="mm-program-card"><img src="https://img.magicpin.com/14627077_store_images_0.webp" alt="Strength training equipment at Musclemania" loading="lazy"><div class="mm-program-overlay"><span>01 / STRENGTH</span><h3><%= t('strength') %></h3><p><%= t('strength_body') %></p></div></article>
+      <article class="mm-program-card"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1100&q=82" alt="Athlete training with weights" loading="lazy"><div class="mm-program-overlay"><span>02 / BUILD</span><h3><%= t('muscle') %></h3><p><%= t('muscle_body') %></p></div></article>
+      <article class="mm-program-card"><img src="https://images.unsplash.com/photo-1534258936925-c58bed479fcb?auto=format&fit=crop&w=1100&q=82" alt="Fitness training session" loading="lazy"><div class="mm-program-overlay"><span>03 / FITNESS</span><h3><%= t('fitness') %></h3><p><%= t('fitness_body') %></p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="mm-gallery wrap">
+  <div class="mm-section-head"><div><p class="mm-label"><%= t('gallery_eyebrow') %></p><h2><%= t('gallery_title') %></h2></div><span class="mm-gallery-count">03 / PHOTOS</span></div>
+  <div class="mm-gallery-grid"><% gymPhotos.forEach(function(photo,i){ %><a class="mm-gallery-photo mm-photo-<%= i+1 %>" href="<%= photo.src %>" target="_blank" rel="noopener"><img src="<%= photo.src %>" alt="<%= photo.alt %>" loading="lazy"><span>0<%= i+1 %> <b>↗</b></span></a><% }) %></div>
+  <p class="mm-image-note"><%= t('gallery_note') %> <a href="https://magicpin.in/Machhiwara/Machhiwara/Fitness/Musclemania-Unisex-Gym/store/305199a" target="_blank" rel="noopener">Source: public gym listing</a>.</p>
+</section>
+
+<% if (plans.length) { %><section class="mm-membership"><div class="wrap"><div class="mm-section-head"><div><p class="mm-label"><%= t('plans_eyebrow') %></p><h2><%= t('plans_title') %></h2></div><a href="/membership" class="mm-text-link">ALL PLANS <span>↗</span></a></div><div class="grid"><% plans.forEach(function(p){ %><%- include('partials/plan', {p: p}) %><% }) %></div></div></section><% } else { %><section class="mm-membership"><div class="wrap mm-plan-empty"><div><p class="mm-label"><%= t('plans_eyebrow') %></p><h2><%= t('plans_title') %></h2><p><%= t('plans_note') %></p></div><a class="mm-btn mm-btn-red" href="/contact">ASK ABOUT MEMBERSHIP <span>↗</span></a></div></section><% } %>
+
+<section class="mm-visit wrap"><div class="mm-visit-photo"><img src="https://img.magicpin.com/14627077_store_images_0.webp" alt="Musclemania gym strength equipment" loading="lazy"><span>YOUR NEXT CHAPTER STARTS HERE.</span></div><div class="mm-visit-copy"><p class="mm-label">MACHHIWARA SAHIB</p><h2><%= t('visit') %></h2><p><%= t('visit_body') %></p><div class="mm-visit-actions"><a class="mm-btn mm-btn-red" href="tel:+919876790126"><%= t('call') %> <span>↗</span></a><a class="mm-btn mm-btn-outline" href="https://wa.me/<%= wa %>?text=<%= encodeURIComponent('Hello Musclemania, I would like to know about membership.') %>" target="_blank" rel="noopener"><%= t('whatsapp') %></a></div><a class="mm-map-link" href="https://www.google.com/maps/search/?api=1&query=Musclemania+Unisex+Gym+Machhiwara+Sahib" target="_blank" rel="noopener"><%= t('directions') %> ↗</a></div></section>
+
+<%- include('partials/slot', {slot: 'home_bottom'}) %>
+<%- include('partials/foot', {full: true}) %>

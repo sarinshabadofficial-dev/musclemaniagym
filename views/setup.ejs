@@ -1,0 +1,12 @@
+<%- include('partials/head') %><div class="auth"><div class="panel"><p class="eyebrow">Welcome</p><h2>Set up your website</h2>
+<p class="muted">This takes one minute. You will use this email and password to log in to the admin panel.</p>
+<% if (error) { %><p class="err"><%= error %></p><% } %>
+<form method="post" action="/setup">
+<label for="gym">Your gym name</label><input id="gym" name="gym" required value="<%= form.gym || '' %>" placeholder="For example: Forge Athletics">
+<label for="name">Your name</label><input id="name" name="name" required value="<%= form.name || '' %>">
+<label for="email">Your email</label><input id="email" name="email" type="email" required value="<%= form.email || '' %>">
+<label for="password">Choose a password (8 or more characters)</label><input id="password" name="password" type="password" required minlength="8">
+<label for="confirm">Type the password again</label><input id="confirm" name="confirm" type="password" required minlength="8">
+<label><input type="checkbox" name="sample" checked> Add Muscle Mania starter text (membership prices and trainer details are left blank until you provide the real information)</label>
+<p><button type="submit">Create my website</button></p></form></div></div>
+<%- include('partials/foot') %>

@@ -1,0 +1,8 @@
+<%- include('partials/head') %><h1>Checkout</h1>
+<div class="card" style="max-width:560px"><h3><%= item.name %></h3><div class="price"><%= money(item.price_paise) %></div>
+<% if (!order) { %><form method="post" action="/checkout/<%= type %>/<%= item.id %>"><button type="submit">Continue to payment</button></form>
+<% } else { %><p class="muted">Pay securely by card, net banking or UPI. Payment details go straight to Razorpay and never touch this site.</p>
+<div id="rzp-data" data-key="<%= keyId %>" data-amount="<%= order.amount_paise %>" data-currency="<%= order.currency %>" data-name="<%= site.app_name %>" data-desc="<%= item.name %>" data-order="<%= order.razorpay_order_id %>" data-pname="<%= user.name %>" data-pemail="<%= user.email %>"></div>
+<button id="pay" type="button">Pay <%= money(order.amount_paise) %></button><p id="pay-msg" class="muted" role="status"></p>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="/static/checkout.js?v=<%= v %>"></script><% } %></div>
+<%- include('partials/foot') %>

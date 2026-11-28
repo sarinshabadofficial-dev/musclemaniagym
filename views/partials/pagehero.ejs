@@ -1,0 +1,4 @@
+<% var hb = texts(slot)[0] || {}; var lines = String(hb.title || hd).split('\n'); %>
+<section class="phero glow"><div class="wrap"><p class="eyebrow"><%= ey %></p>
+<h1><% lines.forEach(function(l, i){ %><span class="<%= lines.length > 1 && i === lines.length - 1 ? 'hl' : '' %>"><%= l %></span><% }) %></h1>
+<% if (hb.body || sb) { %><p class="lead"><%= hb.body || sb %></p><% } %></div></section>

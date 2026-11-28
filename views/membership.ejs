@@ -1,0 +1,7 @@
+<%- include('partials/head', {full: true}) %>
+<%- include('partials/pagehero', {slot: 'membership_hero', ey: 'Membership', hd: 'Pick your\nplan.', sb: ''}) %>
+<div class="wrap page" style="padding-top:24px">
+<% if (!plans.length) { %><p class="muted">No plans are available right now. <a href="/contact">Ask us about joining</a>.</p><% } %>
+<div class="grid"><% plans.forEach(function(p){ %><%- include('partials/plan', {p: p}) %><% }) %></div>
+<p class="muted small" style="margin-top:28px">Memberships last for the period you buy. Renew any time and the new period is added to the end of your current one.</p></div>
+<%- include('partials/foot', {full: true}) %>

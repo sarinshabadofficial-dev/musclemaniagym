@@ -1,0 +1,10 @@
+<%- include('partials/head', {full: true}) %>
+<%- include('partials/pagehero', {slot: 'shop_hero', ey: 'Shop', hd: 'Gear up.', sb: ''}) %>
+<div class="wrap page" style="padding-top:24px">
+<% if (!products.length) { %><p class="muted">No products are available right now. Check back soon.</p><% } %>
+<div class="grid"><% products.forEach(function(p){ %><div class="card product">
+<div class="pic"><% if (p.images[0]) { %><img src="<%= p.images[0] %>" alt="<%= p.name %>" loading="lazy"><% } else { %><%= p.name.charAt(0) %><% } %></div>
+<h3><%= p.name %></h3><div class="price"><%= money(p.price_paise) %></div><p class="muted grow"><%= p.description %></p>
+<% if (p.details) { %><ul class="ticks small"><% p.details.split('\n').filter(Boolean).forEach(function(l){ %><li><%= l %></li><% }) %></ul><% } %>
+<a class="btn" href="/buy/product/<%= p.id %>">Buy now</a></div><% }) %></div></div>
+<%- include('partials/foot', {full: true}) %>
