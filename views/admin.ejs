@@ -9,10 +9,66 @@
 <% if (!site.razorpay_key_id) { %><p class="err" style="margin-top:24px">Payments are not connected yet. Add your Razorpay keys in <a href="/admin/settings">Settings</a>.</p><% } %><% } %>
 
 <% if (tab === 'editor') { %>
-<div class="editor-layout"><div class="editor-preview"><div class="editor-preview-bar"><span>LIVE WEBSITE PREVIEW</span><a href="/" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe id="website-preview" title="Muscle Mania website preview" src="/?editorPreview=1"></iframe></div>
-<div class="editor-controls"><p class="mm-label">VISUAL WEBSITE EDITOR</p><h2>Click something in the preview.</h2><p class="muted">Click the homepage headline or intro text inside the preview to load it here. You can also replace the hero background image.</p>
-<form class="stack" method="post" action="/admin/editor/home" enctype="multipart/form-data"><label for="editor-title">Homepage headline</label><textarea id="editor-title" name="title" rows="3" required><%= d.homeHero.title || 'BUILT BY\nDISCIPLINE.' %></textarea><label for="editor-body">Intro text</label><textarea id="editor-body" name="body" rows="4"><%= d.homeHero.body || 'Train with purpose. Build strength, confidence and consistency at Musclemania Unisex Gym.' %></textarea><label for="editor-image">Replace hero background image</label><% if (d.heroImage) { %><img src="<%= d.heroImage.image_url %>" alt="Current hero" style="width:100%;max-height:150px;object-fit:cover;margin-bottom:10px"><% } %><input id="editor-image" type="file" name="hero_image" accept="image/*"><p><button type="submit">Save homepage changes</button></p></form><p class="small muted">For other sections, use the Content tab. Trainer photos, gallery images and program cards can be uploaded there.</p></div></div>
+<div class="editor-layout">
+  <div class="editor-preview">
+    <div class="editor-preview-bar">
+      <span>LIVE WEBSITE PREVIEW</span>
+      <a href="/" target="_blank" rel="noopener">Open in new tab ↗</a>
+    </div>
+    <iframe id="website-preview" title="Muscle Mania website preview" src="/?editorPreview=1"></iframe>
+  </div>
+  <div class="editor-controls">
+    <p class="mm-label">VISUAL WEBSITE EDITOR</p>
+    <h2>Edit the homepage</h2>
+    <p class="muted">Click the headline or intro text in the live preview to load it here, or edit the fields below. Changes go live as soon as you save.</p>
+
+    <div class="editor-tips">
+      <div class="editor-tip"><b>1</b> Click text in the preview</div>
+      <div class="editor-tip"><b>2</b> Edit in the form</div>
+      <div class="editor-tip"><b>3</b> Save — site updates instantly</div>
+    </div>
+
+    <form class="stack" method="post" action="/admin/editor/home" enctype="multipart/form-data">
+      <label for="editor-title">Homepage headline</label>
+      <textarea id="editor-title" name="title" rows="3" required placeholder="BUILT BY&#10;DISCIPLINE."><%= d.homeHero.title || 'BUILT BY\nDISCIPLINE.' %></textarea>
+      <p class="small muted">Use a new line to split the headline into two rows. The last line turns red.</p>
+
+      <label for="editor-body">Intro text</label>
+      <textarea id="editor-body" name="body" rows="4"><%= d.homeHero.body || 'Train with purpose. Build strength, confidence and consistency at Musclemania Unisex Gym.' %></textarea>
+
+      <label for="editor-image">Hero background image</label>
+      <% if (d.heroImage) { %>
+        <img src="<%= d.heroImage.image_url %>" alt="Current hero" class="editor-hero-thumb">
+      <% } %>
+      <input id="editor-image" type="file" name="hero_image" accept="image/*">
+      <p class="small muted">Wide photos (16:9 or similar) look best. Video background is set in code for now.</p>
+
+      <p><button type="submit">Save homepage changes</button></p>
+    </form>
+
+    <div class="editor-more">
+      <h3>Edit other sections</h3>
+      <p class="muted">Use these tabs for the rest of the site:</p>
+      <ul>
+        <li><a href="/admin/content">Content</a> — About, Programs, Trainers, Gallery text &amp; photos</li>
+        <li><a href="/admin/plans">Plans</a> — Membership prices</li>
+        <li><a href="/admin/products">Products</a> — Shop items</li>
+        <li><a href="/admin/settings">Settings</a> — Logo, colours, phone, WhatsApp</li>
+      </ul>
+    </div>
+  </div>
+</div>
 <script src="/static/editor.js" defer></script>
+<style>
+  .editor-tips { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 16px 0 22px; }
+  .editor-tip { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; display: flex; gap: 10px; align-items: center; }
+  .editor-tip b { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }
+  .editor-hero-thumb { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--line); }
+  .editor-more { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .editor-more h3 { margin: 0 0 8px; font-size: 1rem; }
+  .editor-more ul { margin: 0; padding-left: 18px; color: var(--muted); }
+  .editor-more a { color: var(--accent); }
+</style>
 <% } %>
 
 <% if (tab === 'members') { %>

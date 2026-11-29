@@ -1,5 +1,10 @@
 <%- include('partials/head', {full: true}) %>
 <%- include('partials/pagehero', {slot: 'programs_hero', ey: 'Choose your arena', hd: 'Train with\npurpose.', sb: ''}) %>
-<div class="wrap page" style="padding-top:24px"><%- include('partials/programs', {limit: 0}) %>
-<div class="cta-band"><h2>Not sure where to start?</h2><a class="btn" href="/contact">Talk to a coach</a></div></div>
+<div class="wrap page" style="padding-top:24px">
+  <%- include('partials/programs', {limit: 0}) %>
+  <div class="cta-band mm-reveal">
+    <h2>Not sure where to start?</h2>
+    <a class="btn" href="/contact">Talk to a coach</a>
+  </div>
+</div>
 <%- include('partials/foot', {full: true}) %>

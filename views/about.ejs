@@ -1,6 +1,18 @@
 <%- include('partials/head', {full: true}) %>
 <%- include('partials/pagehero', {slot: 'about_hero', ey: 'Our story', hd: 'Built in the\nwork.', sb: ''}) %>
 <div class="wrap page" style="padding-top:24px">
-<% if (texts('about_stats').length) { %><div class="grid"><% texts('about_stats').forEach(function(b){ %><div class="card stat"><b><%= b.title %></b><span><%= b.body %></span></div><% }) %></div><% } %>
-<div style="margin-top:56px"><%- include('partials/slot', {slot: 'about_body'}) %></div></div>
+  <% if (texts('about_stats').length) { %>
+    <div class="grid">
+      <% texts('about_stats').forEach(function(b, i){ %>
+        <div class="card stat mm-reveal mm-reveal-delay-<%= Math.min(i, 3) %>">
+          <b><%= b.title %></b>
+          <span><%= b.body %></span>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+  <div class="mm-reveal mm-reveal-delay-1" style="margin-top:56px">
+    <%- include('partials/slot', {slot: 'about_body'}) %>
+  </div>
+</div>
 <%- include('partials/foot', {full: true}) %>

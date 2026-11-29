@@ -1,15 +1,39 @@
 <%- include('partials/head', {full: true}) %>
 <%- include('partials/pagehero', {slot: 'contact_hero', ey: 'Contact', hd: 'Come see what\nyou are capable of.', sb: 'Drop in, tour the space, or tell us what you are training for. We will help you choose the right start.'}) %>
-<div class="wrap page" style="padding-top:24px"><div class="panel contact">
-<dl><% if (site.address) { %><dt>Visit</dt><dd><%= site.address %></dd><% } %><% if (site.hours) { %><dt>Hours</dt><dd><%= site.hours %></dd><% } %>
-<% if (site.phone) { %><dt>Phone</dt><dd><%= site.phone %></dd><% } %><% if (site.email) { %><dt>Email</dt><dd><%= site.email %></dd><% } %></dl>
-<div><% if (sent) { %><h2>Thank you</h2><p class="ok">We have your message and will get back to you soon.</p><% } else { %>
-<% if (error) { %><p class="err"><%= error %></p><% } %>
-<form method="post" action="/contact">
-<label for="name">Name</label><input id="name" name="name" placeholder="Your name" required value="<%= form.name || '' %>">
-<label for="email">Email</label><input id="email" name="email" type="email" placeholder="you@example.com" value="<%= form.email || '' %>">
-<label for="phone">Phone</label><input id="phone" name="phone" placeholder="Optional" value="<%= form.phone || '' %>">
-<label for="interest">I am interested in</label><select id="interest" name="interest"><option>Membership</option><option>Personal training</option><option>A free trial</option><option>Something else</option></select>
-<label for="message">Message</label><textarea id="message" name="message" placeholder="What are you training for?" required><%= form.message || '' %></textarea>
-<p><button type="submit">Send message</button></p></form><% } %></div></div></div>
+<div class="wrap page" style="padding-top:24px">
+  <div class="panel contact mm-reveal">
+    <dl>
+      <% if (site.address) { %><dt>Visit</dt><dd><%= site.address %></dd><% } %>
+      <% if (site.hours) { %><dt>Hours</dt><dd><%= site.hours %></dd><% } %>
+      <% if (site.phone) { %><dt>Phone</dt><dd><%= site.phone %></dd><% } %>
+      <% if (site.email) { %><dt>Email</dt><dd><%= site.email %></dd><% } %>
+    </dl>
+    <div class="mm-reveal mm-reveal-delay-1">
+      <% if (sent) { %>
+        <h2>Thank you</h2>
+        <p class="ok">We have your message and will get back to you soon.</p>
+      <% } else { %>
+        <% if (error) { %><p class="err"><%= error %></p><% } %>
+        <form method="post" action="/contact">
+          <label for="name">Name</label>
+          <input id="name" name="name" placeholder="Your name" required value="<%= form.name || '' %>">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" value="<%= form.email || '' %>">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" placeholder="Optional" value="<%= form.phone || '' %>">
+          <label for="interest">I am interested in</label>
+          <select id="interest" name="interest">
+            <option>Membership</option>
+            <option>Personal training</option>
+            <option>A free trial</option>
+            <option>Something else</option>
+          </select>
+          <label for="message">Message</label>
+          <textarea id="message" name="message" placeholder="What are you training for?" required><%= form.message || '' %></textarea>
+          <p><button type="submit">Send message</button></p>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
 <%- include('partials/foot', {full: true}) %>

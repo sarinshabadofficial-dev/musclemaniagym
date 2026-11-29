@@ -1,7 +1,25 @@
 <%- include('partials/head', {full: true}) %>
 <%- include('partials/pagehero', {slot: 'trainers_hero', ey: 'The team', hd: 'Coaches who care\nabout the details.', sb: ''}) %>
 <div class="wrap page" style="padding-top:24px">
-<% var ts = (blocks.trainers || []); if (!ts.length) { %><p class="muted">Our coaches will appear here soon.</p><% } %>
-<div class="grid"><% ts.forEach(function(b, i){ %><div class="card trainer"><div class="ph"><% if (b.image_url) { %><img src="<%= b.image_url %>" alt="<%= b.title %>" loading="lazy"><% } else { %><%= String(i + 1).padStart(2, '0') %><% } %></div>
-<div class="info"><h3><%= b.title %></h3><p><%= b.body %></p></div></div><% }) %></div></div>
+  <% var ts = (blocks.trainers || []); if (!ts.length) { %>
+    <p class="muted mm-reveal">Our coaches will appear here soon.</p>
+  <% } %>
+  <div class="grid">
+    <% ts.forEach(function(b, i){ %>
+      <div class="card trainer mm-reveal mm-reveal-delay-<%= Math.min(i, 3) %>">
+        <div class="ph">
+          <% if (b.image_url) { %>
+            <img src="<%= b.image_url %>" alt="<%= b.title %>" loading="lazy">
+          <% } else { %>
+            <%= String(i + 1).padStart(2, '0') %>
+          <% } %>
+        </div>
+        <div class="info">
+          <h3><%= b.title %></h3>
+          <p><%= b.body %></p>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
 <%- include('partials/foot', {full: true}) %>
