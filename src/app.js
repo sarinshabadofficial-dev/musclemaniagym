@@ -19,7 +19,7 @@ exports.createApp = () => {
     crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },   // Razorpay may open bank pop-ups
     contentSecurityPolicy: { directives: {
       defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://checkout.razorpay.com'],
-      frameSrc: ['https://api.razorpay.com', 'https://checkout.razorpay.com'],
+      frameSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com'],
       connectSrc: ["'self'", 'https://api.razorpay.com', 'https://lumberjack.razorpay.com', 'https://checkout.razorpay.com'],
       imgSrc: ["'self'", 'data:', 'https:'], styleSrc: ["'self'", 'https://fonts.googleapis.com'], fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
       styleSrcAttr: ["'unsafe-inline'"], formAction: ["'self'", 'https://api.razorpay.com'],
