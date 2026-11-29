@@ -13,7 +13,7 @@ const words = {
     muscle: 'Muscle building', muscle_body: 'Follow a consistent plan and progress at your own pace.',
     fitness: 'General fitness', fitness_body: 'Improve your conditioning, movement and everyday energy.',
     gallery_eyebrow: 'INSIDE MUSCLEMANIA', gallery_title: 'A LOOK AROUND THE GYM.',
-    gallery_note: 'Actual Photos from the gym.',
+    gallery_note: 'Photos from the gym’s public listing. The owner can replace or add original photos in the admin panel.',
     plans_eyebrow: 'MEMBERSHIP', plans_title: 'YOUR NEXT STEP STARTS HERE.',
     plans_note: 'Membership prices and benefits are managed by the gym. Contact us for current options.',
     visit: 'COME IN AND TAKE A LOOK.', visit_body: 'Ask about memberships, training options and a visit to the gym.',

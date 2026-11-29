@@ -19,6 +19,7 @@ Non-technical users use `START_WEBSITE_double_click_me.bat` (Windows) or `START_
 
 ## Data and configuration
 - All state is in `data/` (`gym.db`, `uploads/`, `app.secret`). Back up that folder. `app.secret` encrypts the saved Razorpay secret/PAN; losing it means re-entering them.
+- **Admin login (hosting): `ADMIN_EMAIL` + `ADMIN_PASSWORD`** (8+ chars; optional `ADMIN_NAME`). On every start `src/bootstrap.js` creates that owner or, if the email exists, resets its password/role to match. With `NODE_ENV=production` the site **refuses to start** if they are missing, so `/setup` is never exposed publicly. Locally (no variables) the browser `/setup` screen still works.
 - Optional environment variables: `PORT`, `HOST` (defaults to 127.0.0.1 locally, 0.0.0.0 when `PORT` is set), `DATA_DIR`, `UPLOAD_DIR`, `APP_SECRET` (overrides the generated one), `NODE_ENV=production`, `OPEN_BROWSER=1` (the launchers set it).
 - Everything else (branding, Razorpay keys, PAN/GSTIN, contact, social links) is edited in Admin > Settings.
 
@@ -33,7 +34,7 @@ Non-technical users use `START_WEBSITE_double_click_me.bat` (Windows) or `START_
 | Sessions | SQLite table (`src/sessionStore.js`), cookie `secure:'auto'` | n/a |
 
 ## Hosting online
-Any Node 22.13+ host with a **persistent disk** for `data/` (Render, Railway, Fly, VPS). Set `PORT` as the host dictates, serve over HTTPS, and complete `/setup` immediately after the first deploy (it is only available until an owner exists). Then add the Razorpay webhook (`https://YOUR-DOMAIN/webhooks/razorpay`; events `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`) and paste its secret in Settings > Advanced.
+Any Node 22.13+ host with a **persistent disk** for `data/` (Render, Railway, Fly, VPS). Set `PORT` as the host dictates, serve over HTTPS, and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the service's Environment (a `render.yaml` Blueprint is included) and log in at `/login`. Then add the Razorpay webhook (`https://YOUR-DOMAIN/webhooks/razorpay`; events `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`) and paste its secret in Settings > Advanced.
 
 ## Payment flow
 Checkout creates a local order priced from the DB, then a Razorpay order. The browser callback (`/checkout/verify`) and the webhook both call an idempotent `markPaid`. Signatures use HMAC-SHA256 with constant-time comparison; the webhook verifies the raw body. Refunds start in Admin > Orders and finish when `refund.processed` arrives (a full refund cancels the linked subscription).

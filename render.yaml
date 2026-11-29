@@ -1,20 +1,26 @@
+# Render Blueprint. Render asks you for the two "sync: false" values when you create the service.
+# A persistent disk needs a paid instance; without one, the database is wiped on every deploy.
 services:
   - type: web
-    name: musclemania-gym
+    name: muscle-mania-gym
     runtime: node
-    plan: free
-    buildCommand: npm install
+    plan: starter
+    buildCommand: npm install --omit=dev
     startCommand: npm start
-
     envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
       - key: NODE_ENV
         value: production
-
-      - key: ADMIN_EMAIL
+      - key: ADMIN_EMAIL        # owner login email
         sync: false
-
-      - key: ADMIN_PASSWORD
+      - key: ADMIN_PASSWORD     # owner login password (8+ characters)
         sync: false
-
-      - key: SESSION_SECRET
+      - key: APP_SECRET         # signs logins + encrypts saved Razorpay keys
         generateValue: true
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: gym-data
+      mountPath: /var/data
+      sizeGB: 1
