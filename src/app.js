@@ -7,7 +7,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const colours = s => {
   const a = /^#[0-9a-f]{6}$/i.test(s.accent || '') ? s.accent : '#e32636', n = parseInt(a.slice(1), 16);
   const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return { accent: a, on: lum > 0.55 ? '#0a0a0a' : '#ffffff' };
+  const hex = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback;
+  const font = ['Inter','Arial','Georgia','Verdana','Trebuchet MS'].includes(s.editor_font) ? s.editor_font : 'Inter';
+  const heading = ['Archivo Black','Arial Black','Georgia','Inter'].includes(s.editor_heading_font) ? s.editor_heading_font : 'Archivo Black';
+  const radius = ['0px','8px','14px','22px','999px'].includes(s.editor_button_radius) ? s.editor_button_radius : '999px';
+  return { accent: a, on: lum > 0.55 ? '#0a0a0a' : '#ffffff', bg: hex(s.editor_bg, '#0a0a0a'), text: hex(s.editor_text, '#ffffff'), font, heading, radius };
 };
 
 exports.createApp = () => {
@@ -44,7 +48,7 @@ exports.createApp = () => {
     next();
   });
   const wrap = f => (q, s, n) => f(q, s).catch(n);
-  app.get('/theme.css', wrap(async (q, s) => { const c = colours(await settings.all()); s.set('Cache-Control', 'no-cache').type('css').send(`:root{--accent:${c.accent};--on:${c.on}}`); }));
+  app.get('/theme.css', wrap(async (q, s) => { const c = colours(await settings.all()); s.set('Cache-Control', 'no-cache').type('css').send(`:root{--accent:${c.accent};--on:${c.on};--bg:${c.bg};--text:${c.text};--body:${JSON.stringify(c.font)},system-ui,sans-serif;--display:${JSON.stringify(c.heading)},Arial,sans-serif}button,.btn{border-radius:${c.radius}}`); }));
   app.get('/favicon.svg', wrap(async (q, s) => {   // generated icon (first letter on the accent colour) until a logo/favicon is uploaded
     const st = await settings.all(), c = colours(st), ch = esc((st.app_name || 'G').trim().charAt(0).toUpperCase() || 'G');
     s.set('Cache-Control', 'no-cache').type('image/svg+xml').send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${c.accent}"/><text x="32" y="47" font-family="Arial Black,Arial,sans-serif" font-size="40" font-weight="900" text-anchor="middle" fill="${c.on}">${ch}</text></svg>`);

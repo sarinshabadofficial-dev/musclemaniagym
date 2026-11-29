@@ -9,18 +9,23 @@
 <% if (!site.razorpay_key_id) { %><p class="err" style="margin-top:24px">Payments are not connected yet. Add your Razorpay keys in <a href="/admin/settings">Settings</a>.</p><% } %><% } %>
 
 <% if (tab === 'editor') { %>
-<div class="editor-layout">
+<div class="editor-layout" data-editor-root>
   <div class="editor-preview">
     <div class="editor-preview-bar">
       <span>LIVE WEBSITE PREVIEW</span>
+      <div class="editor-device-switch" role="group" aria-label="Preview size">
+        <button type="button" class="alt sm active" data-device="desktop">Desktop</button>
+        <button type="button" class="alt sm" data-device="tablet">Tablet</button>
+        <button type="button" class="alt sm" data-device="mobile">Mobile</button>
+      </div>
       <a href="/" target="_blank" rel="noopener">Open in new tab ↗</a>
     </div>
-    <iframe id="website-preview" title="Muscle Mania website preview" src="/?editorPreview=1"></iframe>
+    <div class="editor-viewport" id="editor-viewport"><iframe id="website-preview" title="Muscle Mania website preview" src="/?editorPreview=1"></iframe></div>
   </div>
   <div class="editor-controls">
     <p class="mm-label">VISUAL WEBSITE EDITOR</p>
     <h2>Edit the homepage</h2>
-    <p class="muted">Click the headline or intro text in the live preview to load it here, or edit the fields below. Changes go live as soon as you save.</p>
+    <p class="muted">Click text, links or images in the preview to edit them. Use the device buttons to check desktop, tablet and mobile layouts. Save homepage headline and intro changes below.</p>
 
     <div class="editor-tips">
       <div class="editor-tip"><b>1</b> Click text in the preview</div>
@@ -46,6 +51,20 @@
       <p><button type="submit">Save homepage changes</button></p>
     </form>
 
+    <section class="editor-design-panel">
+      <h3>Design controls</h3>
+      <p class="small muted">Changes apply to the whole website.</p>
+      <form class="stack" method="post" action="/admin/editor/design">
+        <label for="design-accent">Accent colour</label><input id="design-accent" type="color" name="accent" value="<%= site.accent || '#e32636' %>">
+        <label for="design-bg">Page background</label><input id="design-bg" type="color" name="background" value="<%= site.editor_bg || '#0a0a0a' %>">
+        <label for="design-text">Main text colour</label><input id="design-text" type="color" name="text" value="<%= site.editor_text || '#ffffff' %>">
+        <label for="design-font">Body font</label><select id="design-font" name="font"><% ['Inter','Arial','Georgia','Verdana','Trebuchet MS'].forEach(function(f){ %><option value="<%= f %>" <%= (site.editor_font || 'Inter') === f ? 'selected' : '' %>><%= f %></option><% }) %></select>
+        <label for="design-heading-font">Heading font</label><select id="design-heading-font" name="heading_font"><% ['Archivo Black','Arial Black','Georgia','Inter'].forEach(function(f){ %><option value="<%= f %>" <%= (site.editor_heading_font || 'Archivo Black') === f ? 'selected' : '' %>><%= f %></option><% }) %></select>
+        <label for="design-radius">Button shape</label><select id="design-radius" name="button_radius"><% [['999px','Pill'],['22px','Rounded'],['14px','Soft'],['8px','Square-rounded'],['0px','Square']].forEach(function(r){ %><option value="<%= r[0] %>" <%= (site.editor_button_radius || '999px') === r[0] ? 'selected' : '' %>><%= r[1] %></option><% }) %></select>
+        <button type="submit">Save design settings</button>
+      </form>
+    </section>
+
     <div class="editor-more">
       <h3>Edit other sections</h3>
       <p class="muted">Use these tabs for the rest of the site:</p>
@@ -58,8 +77,18 @@
     </div>
   </div>
 </div>
+<div hidden id="editor-overrides" data-json="<%= site.editor_home_overrides || '{}' %>"></div>
 <script src="/static/editor.js" defer></script>
 <style>
+  .editor-viewport { background:#222; padding:14px; display:flex; justify-content:center; min-height:620px; overflow:auto; }
+  .editor-viewport iframe { width:100%; height:620px; border:1px solid var(--line); background:#0a0a0a; transition:width .2s ease; }
+  .editor-viewport[data-device="tablet"] iframe { width:768px; max-width:100%; }
+  .editor-viewport[data-device="mobile"] iframe { width:390px; max-width:100%; }
+  .editor-device-switch { display:flex; gap:5px; flex-wrap:wrap; }
+  .editor-device-switch button.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .editor-design-panel { margin-top:24px; padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--card2); }
+  .editor-design-panel h3 { margin:0 0 6px; }
+  .editor-design-panel input[type=color] { width:100%; height:42px; padding:3px; }
   .editor-tips { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 16px 0 22px; }
   .editor-tip { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; display: flex; gap: 10px; align-items: center; }
   .editor-tip b { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }

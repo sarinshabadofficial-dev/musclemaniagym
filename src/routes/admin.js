@@ -98,6 +98,44 @@ r.post('/editor/home', up.single('hero_image'), wrap(async (q, s) => {
   back(s, 'editor', 'Homepage changes saved. Refresh the preview to see them.');
 }));
 
+// ---- Visual editor: save safe, text-only homepage overrides by stable DOM selector.
+r.post('/editor/override', wrap(async (q, s) => {
+  const selector = String(q.body.selector || '').slice(0, 500);
+  const kind = String(q.body.kind || 'text');
+  if (!selector || !/^[a-zA-Z0-9_#.:>+\[\]="'()\- ]+$/.test(selector)) return s.status(400).json({ ok: false, error: 'Invalid editor target.' });
+  const current = await settings.all(); let overrides = {};
+  try { overrides = JSON.parse(current.editor_home_overrides || '{}'); } catch (e) {}
+  if (kind === 'text') overrides[selector] = Object.assign({}, overrides[selector] || {}, { text: String(q.body.value || '').slice(0, 2000) });
+  else if (kind === 'image') {
+    const value = String(q.body.value || '').trim();
+    if (!(/^(https:\/\/|\/uploads\/|\/static\/)/i.test(value))) return s.status(400).json({ ok: false, error: 'Use an HTTPS image URL or an existing site image path.' });
+    overrides[selector] = Object.assign({}, overrides[selector] || {}, { src: value });
+  } else if (kind === 'link') {
+    const value = String(q.body.value || '').trim();
+    if (!/^(https:\/\/|mailto:|tel:|\/)/i.test(value)) return s.status(400).json({ ok: false, error: 'Use a valid website link.' });
+    overrides[selector] = Object.assign({}, overrides[selector] || {}, { href: value.slice(0, 1000) });
+  } else return s.status(400).json({ ok: false, error: 'Unsupported edit type.' });
+  await settings.set('editor_home_overrides', JSON.stringify(overrides));
+  s.json({ ok: true });
+}));
+
+// ---- Visual editor design controls. Only allow known colour, font and radius values.
+r.post('/editor/design', wrap(async (q, s) => {
+  const hex = /^#[0-9a-f]{6}$/i;
+  const fields = { editor_accent: q.body.accent, editor_bg: q.body.background, editor_text: q.body.text };
+  for (const [key, value] of Object.entries(fields)) {
+    if (value && !hex.test(String(value))) return back(s, 'editor', 'Choose valid colour values.');
+    if (value) await settings.set(key === 'editor_accent' ? 'accent' : key, String(value));
+  }
+  const fonts = ['Inter','Arial','Georgia','Verdana','Trebuchet MS'];
+  const headings = ['Archivo Black','Arial Black','Georgia','Inter'];
+  const radii = ['0px','8px','14px','22px','999px'];
+  if (fonts.includes(q.body.font)) await settings.set('editor_font', q.body.font);
+  if (headings.includes(q.body.heading_font)) await settings.set('editor_heading_font', q.body.heading_font);
+  if (radii.includes(q.body.button_radius)) await settings.set('editor_button_radius', q.body.button_radius);
+  back(s, 'editor', 'Design settings saved. Reload the preview to see the changes.');
+}));
+
 // ---- Content blocks (text or any number of images, placed in any slot)
 r.post('/content', up.array('images', 20), wrap(async (q, s) => {
   const { slot, title = '', body = '' } = q.body, sort = parseInt(q.body.sort) || 0;

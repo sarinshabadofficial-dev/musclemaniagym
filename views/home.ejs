@@ -169,4 +169,7 @@ var phone = site.phone || '+91 98767 90126'; var wa = (site.whatsapp || '9198767
   <button class="mm-lightbox-next" type="button" aria-label="Next">›</button>
 </div>
 
+<div hidden id="home-editor-overrides" data-json="<%= site.editor_home_overrides || '{}' %>"></div>
+<script src="/static/home-overrides.js" defer></script>
+
 <%- include('partials/foot', {full: true}) %>
