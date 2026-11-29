@@ -1,19 +1,275 @@
 <%- include('partials/head') %>
-<h1>My fitness dashboard</h1>
-<% if (queryProgress === 'missing') { %><p class="err">Enter at least one measurement before saving.</p><% } %>
-<% if (queryProgress === 'invalid') { %><p class="err">Please check the profile details and try again.</p><% } %>
-<% if (profileSaved) { %><p class="ok">Profile updated.</p><% } %>
-<section class="section"><h2>My profile</h2><form class="panel stack" method="post" action="/account/profile"><label>Name</label><input name="name" value="<%= profile.name %>" required><label>Email</label><input value="<%= profile.email %>" disabled><label>Phone</label><input name="phone" type="tel" value="<%= profile.phone || '' %>"><label>Date of birth</label><input name="date_of_birth" type="date" value="<%= profile.date_of_birth || '' %>"><p><button type="submit">Update profile</button></p></form></section>
-<% if (paid === '1') { %><p class="ok">Payment received. Thank you!</p><% } else if (paid === '0') { %><p class="err">We could not confirm that payment. If you were charged, it will update here shortly or contact the gym.</p><% } %>
-<section class="section"><h2>My membership</h2>
-<% if (!subs.length) { %><p class="muted">No subscriptions yet. <a href="/membership">Explore membership plans</a>.</p><% } else { %><div class="scroll"><table><tr><th>Plan</th><th>Status</th><th>Valid until</th></tr>
-<% subs.forEach(function(s){ var live = s.status === 'active' && new Date(s.expires_at) > new Date(); %><tr><td><%= s.plan_name %></td><td><span class="pill s-<%= live ? 'active' : (s.status === 'cancelled' ? 'cancelled' : 'expired') %>"><%= live ? 'Active' : (s.status === 'cancelled' ? 'Cancelled' : 'Expired') %></span></td><td><%= new Date(s.expires_at).toLocaleDateString('en-IN') %></td></tr><% }) %></table></div><% } %></section>
-<section class="section"><h2>My workout plan</h2><% if (!workouts.length) { %><p class="muted">Your trainer has not assigned a workout plan yet.</p><% } else { %><div class="grid"><% workouts.forEach(function(w){ %><article class="card"><h3><%= w.title %></h3><% if (w.goal) { %><p><b>Goal:</b> <%= w.goal %></p><% } %><div style="white-space:pre-line"><%= w.schedule %></div><% if (w.notes) { %><p class="muted"><%= w.notes %></p><% } %></article><% }) %></div><% } %></section>
-<section class="section"><h2>Track my progress</h2><p class="muted">Record your measurements regularly. These entries are private to your account and gym staff with access.</p>
-<form class="panel stack" method="post" action="/account/progress"><div class="grid"><div><label>Weight (kg)</label><input name="weight_kg" type="number" min="1" max="500" step="0.1"></div><div><label>Body fat (%)</label><input name="body_fat" type="number" min="1" max="80" step="0.1"></div><div><label>Chest (cm)</label><input name="chest_cm" type="number" min="1" max="300" step="0.1"></div><div><label>Waist (cm)</label><input name="waist_cm" type="number" min="1" max="300" step="0.1"></div><div><label>Arm (cm)</label><input name="arm_cm" type="number" min="1" max="150" step="0.1"></div></div><label>Notes</label><textarea name="notes" maxlength="1000" placeholder="How is your training going?"></textarea><p><button type="submit">Save progress</button></p></form>
-<% if (progress.length) { %><h3 style="margin-top:28px">Progress history</h3><div class="scroll"><table><tr><th>Date</th><th>Weight</th><th>Body fat</th><th>Chest</th><th>Waist</th><th>Arm</th><th>Notes</th></tr><% progress.forEach(function(p){ %><tr><td><%= new Date(p.recorded_at).toLocaleDateString('en-IN') %></td><td><%= p.weight_kg == null ? '—' : p.weight_kg+' kg' %></td><td><%= p.body_fat == null ? '—' : p.body_fat+'%' %></td><td><%= p.chest_cm == null ? '—' : p.chest_cm+' cm' %></td><td><%= p.waist_cm == null ? '—' : p.waist_cm+' cm' %></td><td><%= p.arm_cm == null ? '—' : p.arm_cm+' cm' %></td><td><%= p.notes %></td></tr><% }) %></table></div><% } %></section>
-<section class="section"><h2>Refer a friend</h2><p class="muted">Share the gym with friends. The team can track your referral and any reward.</p><form class="panel stack" method="post" action="/account/referrals"><label>Friend's name (optional)</label><input name="referred_name" maxlength="100"><label>Phone or email (optional)</label><input name="referred_contact" maxlength="120"><p><button type="submit">Create referral code</button></p></form>
-<% if (referrals.length) { %><div class="scroll"><table><tr><th>Code</th><th>Friend</th><th>Status</th><th>Date</th></tr><% referrals.forEach(function(r){ %><tr><td><b><%= r.code %></b></td><td><%= r.referred_name || '—' %></td><td><span class="pill"><%= r.status %></span></td><td><%= new Date(r.created_at).toLocaleDateString('en-IN') %></td></tr><% }) %></table></div><% } %></section>
-<section class="section"><h2>Notifications</h2><% if (!notifications.length) { %><p class="muted">No notifications yet.</p><% } else { %><div class="grid"><% notifications.forEach(function(n){ %><article class="card"><h3><%= n.title %></h3><p><%= n.body %></p><small class="muted"><%= new Date(n.created_at).toLocaleString('en-IN') %></small><% if (!n.read_at) { %><form method="post" action="/account/notifications/<%= n.id %>/read"><button class="alt sm">Mark read</button></form><% } %></article><% }) %></div><% } %></section>
-<section class="section"><h2>Purchases</h2><% if (!orders.length) { %><p class="muted">No purchases yet.</p><% } else { %><div class="scroll"><table><tr><th>Date</th><th>Item</th><th>Amount</th><th>Status</th></tr><% orders.forEach(function(o){ %><tr><td><%= new Date(o.created_at).toLocaleDateString('en-IN') %></td><td><%= o.item_name %></td><td><%= money(o.amount_paise) %></td><td><span class="pill s-<%= o.status %>"><%= o.status %></span></td></tr><% }) %></table></div><% } %></section>
+
+<div class="member-dash">
+  <header class="md-header">
+    <div>
+      <p class="mm-label">Member Portal</p>
+      <h1>Hey, <%= profile.name.split(' ')[0] %></h1>
+    </div>
+  </header>
+
+  <% if (queryProgress === 'missing') { %><p class="err">Enter at least one measurement before saving.</p><% } %>
+  <% if (queryProgress === 'invalid') { %><p class="err">Please check the profile details and try again.</p><% } %>
+  <% if (profileSaved) { %><p class="ok">Profile updated.</p><% } %>
+  <% if (paid === '1') { %><p class="ok">Payment received. Thank you!</p><% } else if (paid === '0') { %><p class="err">We could not confirm that payment. If you were charged, it will update here shortly or contact the gym.</p><% } %>
+
+  <!-- Top status cards -->
+  <div class="md-status-grid">
+    <% 
+      var activeSub = null;
+      subs.forEach(function(s){ 
+        if (s.status === 'active' && new Date(s.expires_at) > new Date()) activeSub = s; 
+      });
+      var daysLeft = activeSub ? Math.max(0, Math.ceil((new Date(activeSub.expires_at) - new Date()) / 86400000)) : null;
+    %>
+    <div class="md-card md-status">
+      <span class="md-card-label">Membership</span>
+      <% if (activeSub) { %>
+        <strong class="md-card-value"><%= activeSub.plan_name %></strong>
+        <span class="md-card-meta <%= daysLeft <= 7 ? 'warn' : '' %>">
+          <%= daysLeft %> day<%= daysLeft === 1 ? '' : 's' %> left
+        </span>
+      <% } else { %>
+        <strong class="md-card-value muted">No active plan</strong>
+        <a href="/membership" class="md-card-link">View plans →</a>
+      <% } %>
+    </div>
+
+    <div class="md-card md-status">
+      <span class="md-card-label">Active Workouts</span>
+      <strong class="md-card-value"><%= workouts.length %></strong>
+      <span class="md-card-meta">Assigned by trainer</span>
+    </div>
+
+    <div class="md-card md-status">
+      <span class="md-card-label">Progress Entries</span>
+      <strong class="md-card-value"><%= progress.length %></strong>
+      <span class="md-card-meta">Keep tracking</span>
+    </div>
+  </div>
+
+  <!-- Workout of the day / Current plan -->
+  <section class="md-section">
+    <div class="md-section-head">
+      <h2>My Workout Plan</h2>
+    </div>
+    <% if (!workouts.length) { %>
+      <div class="md-empty">
+        <p>Your trainer has not assigned a workout plan yet.</p>
+      </div>
+    <% } else { %>
+      <div class="md-workout-grid">
+        <% workouts.forEach(function(w){ %>
+          <article class="md-card md-workout">
+            <h3><%= w.title %></h3>
+            <% if (w.goal) { %><p class="md-goal"><b>Goal:</b> <%= w.goal %></p><% } %>
+            <div class="md-schedule"><%= w.schedule %></div>
+            <% if (w.notes) { %><p class="muted small"><%= w.notes %></p><% } %>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- Track Progress -->
+  <section class="md-section">
+    <div class="md-section-head">
+      <h2>Track Progress</h2>
+    </div>
+    <form class="md-card stack" method="post" action="/account/progress">
+      <div class="md-measure-grid">
+        <div><label>Weight (kg)</label><input name="weight_kg" type="number" min="1" max="500" step="0.1" placeholder="—"></div>
+        <div><label>Body fat (%)</label><input name="body_fat" type="number" min="1" max="80" step="0.1" placeholder="—"></div>
+        <div><label>Chest (cm)</label><input name="chest_cm" type="number" min="1" max="300" step="0.1" placeholder="—"></div>
+        <div><label>Waist (cm)</label><input name="waist_cm" type="number" min="1" max="300" step="0.1" placeholder="—"></div>
+        <div><label>Arm (cm)</label><input name="arm_cm" type="number" min="1" max="150" step="0.1" placeholder="—"></div>
+      </div>
+      <label>Notes</label>
+      <textarea name="notes" maxlength="1000" placeholder="How is training going this week?"></textarea>
+      <p><button type="submit">Save Progress</button></p>
+    </form>
+
+    <% if (progress.length) { %>
+      <div class="md-history">
+        <h3>History</h3>
+        <div class="scroll">
+          <table>
+            <tr><th>Date</th><th>Weight</th><th>Body fat</th><th>Chest</th><th>Waist</th><th>Arm</th><th>Notes</th></tr>
+            <% progress.forEach(function(p){ %>
+              <tr>
+                <td><%= new Date(p.recorded_at).toLocaleDateString('en-IN') %></td>
+                <td><%= p.weight_kg == null ? '—' : p.weight_kg + ' kg' %></td>
+                <td><%= p.body_fat == null ? '—' : p.body_fat + '%' %></td>
+                <td><%= p.chest_cm == null ? '—' : p.chest_cm + ' cm' %></td>
+                <td><%= p.waist_cm == null ? '—' : p.waist_cm + ' cm' %></td>
+                <td><%= p.arm_cm == null ? '—' : p.arm_cm + ' cm' %></td>
+                <td><%= p.notes || '—' %></td>
+              </tr>
+            <% }) %>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- Membership + Referrals side by side on desktop -->
+  <div class="md-two-col">
+    <section class="md-section">
+      <div class="md-section-head"><h2>Membership</h2></div>
+      <% if (!subs.length) { %>
+        <div class="md-empty"><p>No subscriptions yet. <a href="/membership">Explore plans →</a></p></div>
+      <% } else { %>
+        <div class="scroll">
+          <table>
+            <tr><th>Plan</th><th>Status</th><th>Valid until</th></tr>
+            <% subs.forEach(function(s){ 
+              var live = s.status === 'active' && new Date(s.expires_at) > new Date(); 
+            %>
+              <tr>
+                <td><%= s.plan_name %></td>
+                <td><span class="pill s-<%= live ? 'active' : (s.status === 'cancelled' ? 'cancelled' : 'expired') %>"><%= live ? 'Active' : (s.status === 'cancelled' ? 'Cancelled' : 'Expired') %></span></td>
+                <td><%= new Date(s.expires_at).toLocaleDateString('en-IN') %></td>
+              </tr>
+            <% }) %>
+          </table>
+        </div>
+      <% } %>
+    </section>
+
+    <section class="md-section">
+      <div class="md-section-head"><h2>Refer a Friend</h2></div>
+      <form class="md-card stack" method="post" action="/account/referrals">
+        <label>Friend's name (optional)</label>
+        <input name="referred_name" maxlength="100">
+        <label>Phone or email (optional)</label>
+        <input name="referred_contact" maxlength="120">
+        <p><button type="submit">Create referral code</button></p>
+      </form>
+      <% if (referrals.length) { %>
+        <div class="scroll" style="margin-top:16px">
+          <table>
+            <tr><th>Code</th><th>Friend</th><th>Status</th><th>Date</th></tr>
+            <% referrals.forEach(function(r){ %>
+              <tr>
+                <td><b><%= r.code %></b></td>
+                <td><%= r.referred_name || '—' %></td>
+                <td><span class="pill"><%= r.status %></span></td>
+                <td><%= new Date(r.created_at).toLocaleDateString('en-IN') %></td>
+              </tr>
+            <% }) %>
+          </table>
+        </div>
+      <% } %>
+    </section>
+  </div>
+
+  <!-- Profile -->
+  <section class="md-section">
+    <div class="md-section-head"><h2>My Profile</h2></div>
+    <form class="md-card stack" method="post" action="/account/profile">
+      <div class="md-measure-grid">
+        <div><label>Name</label><input name="name" value="<%= profile.name %>" required></div>
+        <div><label>Email</label><input value="<%= profile.email %>" disabled></div>
+        <div><label>Phone</label><input name="phone" type="tel" value="<%= profile.phone || '' %>"></div>
+        <div><label>Date of birth</label><input name="date_of_birth" type="date" value="<%= profile.date_of_birth || '' %>"></div>
+      </div>
+      <p><button type="submit">Update profile</button></p>
+    </form>
+  </section>
+
+  <!-- Notifications -->
+  <% if (typeof notifications !== 'undefined' && notifications && notifications.length) { %>
+    <section class="md-section">
+      <div class="md-section-head"><h2>Notifications</h2></div>
+      <div class="md-notif-list">
+        <% notifications.forEach(function(n){ %>
+          <div class="md-card md-notif <%= n.read_at ? '' : 'unread' %>">
+            <strong><%= n.title %></strong>
+            <p><%= n.body %></p>
+            <span class="muted small"><%= new Date(n.created_at).toLocaleDateString('en-IN') %></span>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+</div>
+
+<style>
+  .member-dash { max-width: 960px; margin: 0 auto; padding: 28px 18px 100px; }
+  .md-header { margin-bottom: 28px; }
+  .md-header h1 { margin: 4px 0 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+
+  .md-status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .md-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .md-status .md-card-label {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .md-status .md-card-value {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .md-status .md-card-meta { font-size: 0.9rem; color: var(--muted); }
+  .md-status .md-card-meta.warn { color: var(--warn); }
+  .md-card-link { font-size: 0.9rem; color: var(--accent); }
+
+  .md-section { margin-bottom: 40px; }
+  .md-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .md-section-head h2 { margin: 0; font-size: 1.35rem; }
+
+  .md-workout-grid { display: grid; gap: 14px; }
+  .md-workout h3 { margin: 0 0 8px; font-size: 1.15rem; }
+  .md-goal { margin: 0 0 10px; font-size: 0.95rem; }
+  .md-schedule { white-space: pre-line; font-size: 0.95rem; line-height: 1.55; color: #ddd; }
+
+  .md-measure-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .md-empty {
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .md-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .md-history { margin-top: 20px; }
+  .md-history h3 { font-size: 1.05rem; margin-bottom: 10px; }
+
+  .md-notif-list { display: grid; gap: 10px; }
+  .md-notif.unread { border-color: var(--accent); }
+
+  @media (max-width: 720px) {
+    .md-status-grid { grid-template-columns: 1fr; }
+    .md-two-col { grid-template-columns: 1fr; }
+  }
+</style>
+
 <%- include('partials/foot') %>

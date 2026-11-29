@@ -47,8 +47,15 @@ r.post('/language', (q, s) => {
 });
 
 const authLimit = rateLimit({ windowMs: 9e5, max: 20 });
-const start = (q, s, u, next) => q.session.regenerate(() => { q.session.user = { id: u.id, name: u.name, email: u.email, role: u.role };
-  q.session.save(() => s.redirect(u.role !== 'customer' && !next ? '/admin' : safeNext(next))); });
+const start = (q, s, u, next) => q.session.regenerate(() => {
+  q.session.user = { id: u.id, name: u.name, email: u.email, role: u.role };
+  q.session.save(() => {
+    if (next) return s.redirect(safeNext(next));
+    if (u.role === 'trainer') return s.redirect('/trainer');
+    if (u.role === 'owner' || u.role === 'staff') return s.redirect('/admin');
+    return s.redirect('/account');
+  });
+});
 r.post('/login', authLimit, wrap(async (q, s) => {
   const u = (await db.query('select * from users where email=$1', [String(q.body.email || '').toLowerCase().trim()])).rows[0];
   if (!u || !(await bcrypt.compare(String(q.body.password || ''), u.password_hash)))

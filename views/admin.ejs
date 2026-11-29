@@ -119,9 +119,41 @@ var planForm = function(p, action) { %><form class="stack" method="post" action=
 <label for="s-gst">GSTIN (optional)</label><input id="s-gst" name="gstin" value="<%= site.gstin || '' %>" maxlength="15">
 <p><button type="submit">Save settings</button></p></form>
 
-<h2 style="margin-top:40px">Staff accounts</h2><p class="muted">Staff can edit content, products, plans and inquiries, but cannot open Settings or refund money.</p>
-<div class="scroll"><table><% d.staff.forEach(function(u){ %><tr><td><%= u.name %></td><td><%= u.email %></td><td><%= u.role %></td><td><% if (u.role === 'staff') { %><form method="post" action="/admin/settings/staff/<%= u.id %>/delete" data-confirm="Remove this staff account?"><button class="danger sm" type="submit">Remove</button></form><% } %></td></tr><% }) %></table></div>
-<form class="stack" method="post" action="/admin/settings/staff"><h3>Add a staff member</h3><label>Name</label><input name="name" required><label>Email</label><input name="email" type="email" required><label>Temporary password (8+ characters)</label><input name="password" type="password" minlength="8" required><p><button type="submit">Create staff account</button></p></form>
+<h2 style="margin-top:40px">Staff &amp; Trainer accounts</h2>
+<p class="muted">Staff can edit content, products, plans and inquiries. Trainers get a dedicated dashboard to assign workouts and log member progress. Neither can open Settings or issue refunds.</p>
+<div class="scroll"><table>
+  <tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr>
+  <% d.staff.forEach(function(u){ %>
+    <tr>
+      <td><%= u.name %></td>
+      <td><%= u.email %></td>
+      <td><span class="pill"><%= u.role %></span></td>
+      <td>
+        <% if (u.role === 'staff' || u.role === 'trainer') { %>
+          <form method="post" action="/admin/settings/staff/<%= u.id %>/delete" data-confirm="Remove this account?">
+            <button class="danger sm" type="submit">Remove</button>
+          </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+</table></div>
+
+<form class="stack" method="post" action="/admin/settings/staff" style="margin-top:24px">
+  <h3>Add staff or trainer</h3>
+  <label>Name</label>
+  <input name="name" required>
+  <label>Email</label>
+  <input name="email" type="email" required>
+  <label>Role</label>
+  <select name="role">
+    <option value="staff">Staff (content &amp; operations)</option>
+    <option value="trainer">Trainer (workouts &amp; progress)</option>
+  </select>
+  <label>Temporary password (8+ characters)</label>
+  <input name="password" type="password" minlength="8" required>
+  <p><button type="submit">Create account</button></p>
+</form>
 
 <div class="panel danger-zone" style="margin-top:40px"><h2>Remove saved things</h2><p class="muted">Each button asks you to confirm first.</p>
 <div class="row">

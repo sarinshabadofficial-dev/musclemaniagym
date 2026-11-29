@@ -82,6 +82,7 @@ exports.createApp = () => {
   app.use('/', require('./routes/public'));
   app.use('/', require('./routes/checkout'));
   app.use('/admin', require('./routes/admin'));
+  app.use('/trainer', require('./routes/trainer'));
   app.use((req, res) => res.status(404).render('message', { title: 'Page not found', text: 'That page does not exist.' }));
   app.use((err, req, res, next) => {
     if (!err.expose) console.error(err);

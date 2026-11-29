@@ -1,6 +1,6 @@
 create table if not exists users(
   id integer primary key autoincrement, email text unique not null, name text not null,
-  password_hash text not null, phone text default '', date_of_birth text, role text not null default 'customer' check(role in('owner','staff','customer')),
+  password_hash text not null, phone text default '', date_of_birth text, role text not null default 'customer' check(role in('owner','staff','trainer','customer')),
   created_at text default (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
 create table if not exists settings(key text primary key, value text);
 create table if not exists content_blocks(
@@ -36,6 +36,7 @@ create index if not exists session_expire on session(expire);
 create table if not exists workout_assignments(
   id integer primary key autoincrement,
   user_id integer not null references users(id) on delete cascade,
+  trainer_id integer references users(id) on delete set null,
   title text not null,
   goal text default '',
   schedule text not null default '',

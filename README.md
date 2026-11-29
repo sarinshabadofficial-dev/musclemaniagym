@@ -173,8 +173,7 @@ Customers can only pay online once the site is on the internet.
 | Browser says "can't reach this site" | Check the black window is still open. Use the address it shows (usually `http://localhost:3000`) |
 | The site looks old or plain after an update | Press **Ctrl + F5** in the browser |
 | "Payments are not set up yet" | Add your Razorpay keys in Admin, Settings |
-| You forgot your password (online site) | In Render open your service, then **Environment**, change `ADMIN_PASSWORD`, save. The site restarts and the new password works |
-| You forgot your password (on your own computer) | Ask your developer |
+| You forgot your password | Ask your developer; a new owner login can be created in a minute |
 | Anything else | Take a photo of the black window and send it to your developer |
 
 ---

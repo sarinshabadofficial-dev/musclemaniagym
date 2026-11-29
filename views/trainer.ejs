@@ -1,0 +1,141 @@
+<%- include('partials/head') %>
+
+<div class="trainer-dash">
+  <div class="trainer-header">
+    <div>
+      <p class="mm-label">Trainer Portal</p>
+      <h1>Dashboard</h1>
+    </div>
+    <div class="trainer-user">
+      <span><%= user.name %></span>
+      <form method="post" action="/logout" style="display:inline">
+        <button class="alt sm" type="submit">Log out</button>
+      </form>
+    </div>
+  </div>
+
+  <% if (msg) { %><p class="ok"><%= msg %></p><% } %>
+
+  <div class="trainer-grid">
+    <!-- Assign Workout -->
+    <section class="panel">
+      <h2>Assign Workout</h2>
+      <form method="post" action="/trainer/workouts" class="stack">
+        <label>Member</label>
+        <select name="user_id" required>
+          <option value="">Select member…</option>
+          <% allMembers.forEach(function(m){ %>
+            <option value="<%= m.id %>"><%= m.name %> (<%= m.email %>)</option>
+          <% }) %>
+        </select>
+
+        <label>Title</label>
+        <input name="title" required maxlength="120" placeholder="e.g. Push Pull Legs – Week 1">
+
+        <label>Goal (optional)</label>
+        <input name="goal" maxlength="200" placeholder="Build strength / Fat loss…">
+
+        <label>Schedule / Plan</label>
+        <textarea name="schedule" required rows="6" placeholder="Day 1: Bench, OHP, Triceps&#10;Day 2: Deadlift, Rows…"></textarea>
+
+        <label>Notes (optional)</label>
+        <textarea name="notes" rows="2" maxlength="1000"></textarea>
+
+        <p><button type="submit">Assign Workout</button></p>
+      </form>
+    </section>
+
+    <!-- Log Progress -->
+    <section class="panel">
+      <h2>Log Member Progress</h2>
+      <form method="post" action="/trainer/progress" class="stack">
+        <label>Member</label>
+        <select name="user_id" required>
+          <option value="">Select member…</option>
+          <% allMembers.forEach(function(m){ %>
+            <option value="<%= m.id %>"><%= m.name %></option>
+          <% }) %>
+        </select>
+
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div><label>Weight (kg)</label><input name="weight_kg" type="number" step="0.1" min="1" max="500"></div>
+          <div><label>Body fat (%)</label><input name="body_fat" type="number" step="0.1" min="1" max="80"></div>
+          <div><label>Chest (cm)</label><input name="chest_cm" type="number" step="0.1" min="1" max="300"></div>
+          <div><label>Waist (cm)</label><input name="waist_cm" type="number" step="0.1" min="1" max="300"></div>
+          <div><label>Arm (cm)</label><input name="arm_cm" type="number" step="0.1" min="1" max="150"></div>
+        </div>
+
+        <label>Notes</label>
+        <textarea name="notes" rows="2" maxlength="1000"></textarea>
+
+        <p><button type="submit">Save Progress</button></p>
+      </form>
+    </section>
+  </div>
+
+  <!-- Members list -->
+  <section class="section" style="margin-top:36px">
+    <h2>Your Members</h2>
+    <% if (!members.length) { %>
+      <p class="muted">No members assigned yet. Assign a workout to start tracking someone.</p>
+    <% } else { %>
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Active Workouts</th>
+            <th>Last Progress</th>
+          </tr>
+          <% members.forEach(function(m){ %>
+            <tr>
+              <td><b><%= m.name %></b><br><span class="muted small"><%= m.email %></span></td>
+              <td><%= m.phone || '—' %></td>
+              <td><%= m.active_workouts %></td>
+              <td><%= m.last_progress ? new Date(m.last_progress).toLocaleDateString('en-IN') : '—' %></td>
+            </tr>
+          <% }) %>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- Recent workouts -->
+  <section class="section" style="margin-top:36px">
+    <h2>Recent Workout Assignments</h2>
+    <% if (!workouts.length) { %>
+      <p class="muted">No workouts yet.</p>
+    <% } else { %>
+      <div class="grid">
+        <% workouts.forEach(function(w){ %>
+          <article class="card">
+            <h3><%= w.title %></h3>
+            <p class="muted small">For <b><%= w.member_name %></b> · <%= new Date(w.created_at).toLocaleDateString('en-IN') %></p>
+            <% if (w.goal) { %><p><b>Goal:</b> <%= w.goal %></p><% } %>
+            <div style="white-space:pre-line;font-size:0.92rem"><%= w.schedule %></div>
+            <% if (w.active) { %>
+              <form method="post" action="/trainer/workouts/<%= w.id %>/deactivate" style="margin-top:12px">
+                <button class="alt sm" type="submit" data-confirm="Deactivate this workout?">Deactivate</button>
+              </form>
+            <% } else { %>
+              <p class="muted small" style="margin-top:10px">Inactive</p>
+            <% } %>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<style>
+  .trainer-dash { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+  .trainer-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; gap: 16px; flex-wrap: wrap; }
+  .trainer-header h1 { margin: 0; font-size: 2.2rem; }
+  .trainer-user { display: flex; align-items: center; gap: 14px; }
+  .trainer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 800px) {
+    .trainer-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<%- include('partials/foot') %>

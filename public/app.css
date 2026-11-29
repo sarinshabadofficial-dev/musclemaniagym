@@ -1073,6 +1073,12 @@ button.alt { border-color: #444; }
     background: #080808;
 }
 
+.mm-hero-media {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
 .mm-hero-photo {
     position: absolute;
     inset: 0;
@@ -1084,12 +1090,29 @@ button.alt { border-color: #444; }
     filter: grayscale(.25) contrast(1.12);
 }
 
+.mm-hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    opacity: 0;
+    filter: grayscale(.2) contrast(1.1) brightness(0.75);
+}
+
+.mm-hero-video.is-playing {
+    opacity: 0.7;
+}
+
 .mm-hero-shade {
     position: absolute;
     inset: 0;
+    z-index: 1;
     background:
         linear-gradient(90deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.74) 48%,rgba(0,0,0,.2) 100%),
         linear-gradient(0deg,#090909 0%,transparent 34%);
+    pointer-events: none;
 }
 
 .mm-hero-content {
@@ -1688,6 +1711,338 @@ footer {
     .editor-preview iframe { height: 620px; }
 }
 
+/* =========================================================
+   ANIMATIONS, REVEALS, TRANSITIONS, VIDEO HERO, LIGHTBOX
+   ========================================================= */
+
+/* Scroll reveal base */
+.mm-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.mm-reveal.mm-revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.mm-reveal-delay-1 { transition-delay: 0.1s; }
+.mm-reveal-delay-2 { transition-delay: 0.2s; }
+.mm-reveal-delay-3 { transition-delay: 0.3s; }
+.mm-reveal-delay-4 { transition-delay: 0.45s; }
+
+/* Slow cinematic zoom on hero media */
+.mm-hero-photo,
+.mm-hero-video {
+    transition: opacity 0.8s ease, transform 10s ease;
+}
+
+.mm-hero:hover .mm-hero-photo,
+.mm-hero:hover .mm-hero-video.is-playing {
+    transform: scale(1.05);
+}
+
+/* Scroll hint on hero */
+.mm-scroll-hint {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    width: 22px;
+    height: 36px;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    padding-top: 6px;
+}
+
+.mm-scroll-hint span {
+    width: 3px;
+    height: 8px;
+    background: #fff;
+    border-radius: 2px;
+    animation: mm-scroll-bounce 1.6s ease-in-out infinite;
+}
+
+@keyframes mm-scroll-bounce {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(8px); opacity: 0.4; }
+}
+
+/* Program cards — smoother hover */
+.mm-program-card {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.45s ease;
+}
+
+.mm-program-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+}
+
+.mm-program-card img {
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mm-program-card:hover img {
+    transform: scale(1.06);
+}
+
+/* Gallery hover + lightbox */
+.mm-gallery-photo {
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: zoom-in;
+}
+
+.mm-gallery-photo:hover {
+    transform: scale(1.02);
+}
+
+.mm-gallery-photo img {
+    transition: transform 0.6s ease, filter 0.35s ease;
+}
+
+.mm-gallery-photo:hover img {
+    filter: brightness(1.08);
+}
+
+/* Lightbox */
+.mm-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0,0,0,0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    backdrop-filter: blur(6px);
+}
+
+.mm-lightbox.is-open {
+    opacity: 1;
+}
+
+.mm-lightbox img {
+    max-width: min(92vw, 1100px);
+    max-height: 86vh;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    transition: opacity 0.15s ease;
+}
+
+.mm-lightbox-close,
+.mm-lightbox-prev,
+.mm-lightbox-next {
+    position: absolute;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 1.6rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mm-lightbox-close:hover,
+.mm-lightbox-prev:hover,
+.mm-lightbox-next:hover {
+    background: rgba(255,255,255,0.18);
+    transform: scale(1.06);
+}
+
+.mm-lightbox-close {
+    top: 20px;
+    right: 20px;
+    font-size: 1.8rem;
+}
+
+.mm-lightbox-prev { left: 18px; }
+.mm-lightbox-next { right: 18px; }
+
+/* Buttons — press + hover polish */
+.mm-btn,
+.btn {
+    transition: transform 0.18s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.mm-btn:hover,
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.mm-btn.is-pressed,
+.btn.is-pressed,
+button.is-pressed {
+    transform: scale(0.97) !important;
+}
+
+.mm-btn-red:hover {
+    box-shadow: 0 10px 28px rgba(227, 38, 54, 0.4);
+}
+
+/* Header shrink on scroll */
+header.top {
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+header.top.is-scrolled {
+    background: rgba(8, 8, 8, 0.97);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    border-bottom-color: rgba(255,255,255,0.06);
+}
+
+/* Page fade-in */
+main {
+    animation: mm-page-in 0.45s ease both;
+}
+
+@keyframes mm-page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards / panels subtle lift */
+.card,
+.panel {
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+}
+
+/* Links underline animation */
+.mm-text-link span {
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+.mm-text-link:hover span {
+    transform: translateX(4px);
+}
+
+/* =========================================================
+   MOBILE STICKY CTA BAR + FLOATING WHATSAPP
+   ========================================================= */
+
+.mm-mobile-cta {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    background: rgba(10, 10, 10, 0.97);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    gap: 10px;
+}
+
+.mm-mobile-cta a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.mm-mobile-cta a:active {
+    transform: scale(0.97);
+}
+
+.mm-mobile-cta-join {
+    background: var(--accent);
+    color: #fff;
+}
+
+.mm-mobile-cta-wa {
+    background: #1a1a1a;
+    color: #fff;
+    border: 1px solid #2e2e2e;
+}
+
+/* Floating WhatsApp button */
+.mm-float-wa {
+    position: fixed;
+    right: 18px;
+    bottom: 24px;
+    z-index: 85;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: mm-wa-pulse 2.4s ease-in-out infinite;
+}
+
+.mm-float-wa:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 28px rgba(37, 211, 102, 0.55);
+}
+
+.mm-float-wa svg {
+    display: block;
+}
+
+@keyframes mm-wa-pulse {
+    0%, 100% { box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4); }
+    50% { box-shadow: 0 6px 28px rgba(37, 211, 102, 0.7); }
+}
+
+/* On mobile: show sticky bar, move float button up so it doesn't overlap */
+@media (max-width: 768px) {
+    .mm-mobile-cta {
+        display: flex;
+    }
+
+    .mm-float-wa {
+        bottom: 78px; /* sit above the sticky bar */
+        right: 14px;
+        width: 52px;
+        height: 52px;
+    }
+
+    /* Give page content breathing room so last section isn't hidden */
+    body {
+        padding-bottom: 78px;
+    }
+}
+
+/* Hide float + sticky when printing */
+@media print {
+    .mm-mobile-cta,
+    .mm-float-wa {
+        display: none !important;
+    }
+}
+
 /* ACCESSIBILITY */
 
 @media(prefers-reduced-motion:reduce) {
@@ -1697,3 +2052,4 @@ footer {
         scroll-behavior: auto !important;
     }
 }
+

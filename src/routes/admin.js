@@ -47,7 +47,7 @@ r.get('/:tab', wrap(async (q, s, n) => {
     d.subs = await Q('select s.*,u.name uname,u.email uemail from subscriptions s left join users u on u.id=s.user_id order by s.expires_at desc');
   }
   if (tab === 'settings') {
-    d.staff = await Q("select id,name,email,role from users where role in ('owner','staff') order by id");
+    d.staff = await Q("select id,name,email,role from users where role in ('owner','staff','trainer') order by id");
     const pan = await settings.secret('pan').catch(() => null); d.panMasked = pan ? '******' + pan.slice(-4) : '';
     d.webhookUrl = `${q.protocol}://${q.get('host')}/webhooks/razorpay`;
   }
@@ -205,12 +205,14 @@ r.post('/settings/remove/:what', owner, wrap(async (q, s) => {
 }));
 r.post('/settings/staff', owner, wrap(async (q, s) => {
   const email = String(q.body.email || '').toLowerCase().trim();
+  const role = ['staff', 'trainer'].includes(q.body.role) ? q.body.role : 'staff';
   if (!q.body.name || !v.isEmail(email) || String(q.body.password || '').length < 8) return back(s, 'settings', 'Enter a name, valid email and a password of 8+ characters.');
   if ((await db.query('select 1 from users where email=$1', [email])).rows[0]) return back(s, 'settings', 'That email already has an account.');
-  await db.query("insert into users(email,name,password_hash,role) values($1,$2,$3,'staff')", [email, q.body.name, await bcrypt.hash(q.body.password, 12)]);
-  back(s, 'settings', 'Staff account created.');
+  await db.query("insert into users(email,name,password_hash,role) values($1,$2,$3,$4)", [email, q.body.name, await bcrypt.hash(q.body.password, 12), role]);
+  back(s, 'settings', (role === 'trainer' ? 'Trainer' : 'Staff') + ' account created.');
 }));
 r.post('/settings/staff/:id/delete', owner, wrap(async (q, s) => {
-  await db.query("delete from users where id=$1 and role='staff'", [q.params.id]); back(s, 'settings', 'Staff account removed.');
+  await db.query("delete from users where id=$1 and role in ('staff','trainer')", [q.params.id]);
+  back(s, 'settings', 'Account removed.');
 }));
 module.exports = r;
